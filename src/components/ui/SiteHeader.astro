@@ -1,0 +1,24 @@
+---
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+  navItems: readonly string[];
+  activeNav?: string;
+}
+const { navItems, activeNav = 'MEN' } = Astro.props;
+---
+<header class="kix-site-header">
+  <div class="kix-site-header-inner">
+    <a href="/" aria-label="Kix Home">
+      <BrandMark />
+    </a>
+    <nav class="kix-nav-links" aria-label="Primary navigation">
+      {navItems.map((item) => (
+        <span class:list={['kix-nav-link', { 'is-active': item === activeNav }]}>{item}</span>
+      ))}
+    </nav>
+    <div class="kix-header-actions">
+      <slot name="actions" />
+    </div>
+  </div>
+</header>

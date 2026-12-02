@@ -1,0 +1,18 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+<span
+  class:list={['kix-brand-mark', className]}
+  aria-label="Kix"
+  data-placeholder="brand-mark"
+  style="display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:18px;letter-spacing:-0.06em;line-height:1;color:var(--color-black);user-select:none;"
+>
+  <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+    <path d="M2 14L8.5 2H13L7.2 14H2Z" fill="currentColor" />
+    <path d="M10.5 8.2L17.5 2H22.5L14.2 8.8L20.5 14H15.2L10.5 8.2Z" fill="var(--color-primary)" />
+  </svg>
+  <span>KIX</span>
+</span>

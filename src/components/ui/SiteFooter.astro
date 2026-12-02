@@ -1,0 +1,34 @@
+---
+import type { FooterColumn } from '../../data/mock';
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+  columns: FooterColumn[];
+}
+const { columns } = Astro.props;
+---
+<footer class="kix-site-footer">
+  <div class="home-footer-inner">
+    <div>
+      <BrandMark />
+      <p class="kix-footer-copy">© 2026 Kix. All rights reserved.</p>
+    </div>
+    {columns.map((col) => (
+      <div>
+        <h3 class="kix-footer-heading">{col.title}</h3>
+        <ul class="kix-footer-links">
+          {col.links.map((link) => (
+            <li>
+              <span class="kix-footer-link">{link.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <div>
+      <h3 class="kix-footer-heading">Join Our Newsletter</h3>
+      <p class="kix-benefit-sub">Be the first to know about new releases.</p>
+      <slot name="newsletter" />
+    </div>
+  </div>
+</footer>

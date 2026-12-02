@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SignInView } from '../components/auth/SignInView';
+---
+
+<Layout
+	title="Sign In — Kix"
+	description="Sign in to your Kix account to track orders, saved 3D sneaker builds, and early drops."
+>
+	<SignInView client:load />
+</Layout>

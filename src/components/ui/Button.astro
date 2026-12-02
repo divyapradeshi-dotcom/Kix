@@ -1,0 +1,17 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary' | 'outline';
+  href?: string;
+  class?: string;
+  disabled?: boolean;
+}
+const { variant = 'primary', href, class: className = '', disabled = false } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag
+  href={href}
+  disabled={!href ? disabled : undefined}
+  class:list={['kix-btn', `kix-btn--${variant}`, className]}
+>
+  <span class="kix-btn-inner"><slot /></span>
+</Tag>

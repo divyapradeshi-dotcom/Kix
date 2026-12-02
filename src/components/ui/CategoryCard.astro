@@ -1,0 +1,19 @@
+---
+import type { Category } from '../../wix/storefront/types';
+
+interface Props {
+  category: Category;
+  tileBg?: string;
+  blendImage?: boolean;
+}
+const { category, tileBg = 'var(--tile-sand)', blendImage = false } = Astro.props;
+---
+<div class="kix-category-card">
+  <div
+    class:list={['kix-category-tile', { 'kix-tile-blend': blendImage }]}
+    style={`--tile-bg: ${tileBg}`}
+  >
+    <img src={category.imageUrl} alt={category.name} loading="lazy" />
+  </div>
+  <span class="kix-category-name">{category.name}</span>
+</div>

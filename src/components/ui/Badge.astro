@@ -1,0 +1,10 @@
+---
+interface Props {
+  variant: 'new-release' | 'discount' | 'bestseller' | 'limited' | 'in-stock' | 'customizable' | 'card-flag';
+  class?: string;
+}
+const { variant, class: className = '' } = Astro.props;
+---
+<span class:list={['kix-badge', `kix-badge--${variant}`, className]}>
+  <slot />
+</span>

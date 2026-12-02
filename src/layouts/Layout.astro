@@ -1,22 +1,33 @@
+---
+import '../styles/global.css';
+import '../styles/site.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Kix — Custom 3D Sneakers',
+	description = 'Browse Kix sneakers, explore seasonal drops, and customize every shoe in 3D.',
+} = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Wix Astro Basics</title>
+		<title>{title}</title>
 	</head>
 	<body>
 		<slot />
+		<script>
+			import { initAnalytics } from '../scripts/analytics';
+			initAnalytics();
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

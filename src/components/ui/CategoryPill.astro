@@ -1,0 +1,10 @@
+---
+interface Props {
+  active?: boolean;
+  class?: string;
+}
+const { active = false, class: className = '' } = Astro.props;
+---
+<button type="button" class:list={['kix-pill', { 'is-active': active }, className]} aria-pressed={active}>
+  <slot />
+</button>

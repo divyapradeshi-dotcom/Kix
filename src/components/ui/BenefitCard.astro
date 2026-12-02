@@ -1,0 +1,17 @@
+---
+import type { MemberPerkItem } from '../../data/mock';
+
+interface Props {
+  perk: MemberPerkItem;
+}
+const { perk } = Astro.props;
+---
+<div class="kix-benefit-card">
+  <span class="kix-benefit-icon" aria-hidden="true">
+    <slot name="icon" />
+  </span>
+  <div>
+    <h3 class="kix-benefit-title">{perk.title}</h3>
+    <p class="kix-benefit-sub">{perk.description}</p>
+  </div>
+</div>

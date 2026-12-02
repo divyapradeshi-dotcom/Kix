@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CreateAccountView } from '../components/auth/CreateAccountView';
+---
+
+<Layout
+	title="Create Account — Kix"
+	description="Create a Kix account to track orders, save your favorite sneakers, and get early access to new releases."
+>
+	<CreateAccountView client:load />
+</Layout>

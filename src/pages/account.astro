@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { AccountView } from '../components/account/AccountView';
+---
+
+<Layout
+	title="My Account — Kix"
+	description="Manage your Kix member profile and account settings."
+>
+	<AccountView client:load />
+</Layout>

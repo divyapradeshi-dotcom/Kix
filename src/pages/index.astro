@@ -1,8 +1,21 @@
 ---
-import Hero from '../components/Hero.astro';
 import Layout from '../layouts/Layout.astro';
+import { HomeView } from '../components/home/HomeView';
+import {
+	HOME_CATEGORIES,
+	HOME_NEW_ARRIVALS,
+	HOME_POPULAR_PRODUCTS,
+} from '../data/mock';
 ---
 
-<Layout>
-	<Hero />
+<Layout
+	title="Kix — New Releases & Custom 3D Sneakers"
+	description="Shop Kix new releases, categories, limited collections, and popular silhouettes ready to customize in 3D."
+>
+	<HomeView
+		client:load
+		categories={HOME_CATEGORIES}
+		newArrivals={HOME_NEW_ARRIVALS}
+		popularProducts={HOME_POPULAR_PRODUCTS}
+	/>
 </Layout>
