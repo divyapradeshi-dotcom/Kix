@@ -9,8 +9,12 @@ import {
   HOME_TILE_BACKGROUNDS,
   INITIAL_HOME_CART,
   NAV_ITEMS,
+  type HomeBannerSlide,
 } from '../../data/mock';
-import type { Cart, CartLine, Category, ProductSummary } from '../../wix/storefront/types';
+import { useCart } from '../../hooks/storefront/useCart';
+import { track } from '../../scripts/analytics';
+import { imgAttrs } from '../../wix/media';
+import type { Category, ProductSummary } from '../../wix/storefront/types';
 import {
   BenefitCard,
   Button,
@@ -20,50 +24,72 @@ import {
   SiteFooter,
   SiteHeader,
 } from '../ui/react';
+import { QuickAddModal } from './QuickAddModal';
 
 export interface HomeViewProps {
   categories: Category[];
   newArrivals: ProductSummary[];
   popularProducts: ProductSummary[];
+  heroSlides?: HomeBannerSlide[];
+  promoSlides?: HomeBannerSlide[];
+  catalogError?: boolean;
 }
 
-function parsePriceNumber(priceLabel: string): number {
-  const num = Number(priceLabel.replace(/[^0-9.]/g, ''));
-  return Number.isFinite(num) ? num : 0;
-}
+const NAV_ROUTE_MAP: Record<string, { href: string; categorySlug?: string }> = {
+  MEN: { href: '/category/men', categorySlug: 'men' },
+  WOMEN: { href: '/category/women', categorySlug: 'women' },
+  KIDS: { href: '/category/kids', categorySlug: 'kids' },
+  CUSTOMIZE: { href: '/shop', categorySlug: 'sports' },
+  MEMBERSHIP: { href: '/account' },
+};
 
-function formatMoney(amount: number): string {
-  return `$${amount.toLocaleString('en-US')}`;
-}
-
-function recomputeCart(lines: CartLine[]): Cart {
-  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const totalAmount = lines.reduce(
-    (sum, line) => sum + parsePriceNumber(line.unitPrice) * line.quantity,
-    0,
-  );
-  const formatted = formatMoney(totalAmount);
-  return {
-    ...INITIAL_HOME_CART,
-    lines,
+/** Complete Kix landing page wired to live Wix Stores data, Wix Cart V2, and PostHog analytics. */
+export function HomeView({
+  categories,
+  newArrivals,
+  popularProducts,
+  heroSlides = HOME_HERO_SLIDES,
+  promoSlides = HOME_PROMO_SLIDES,
+  catalogError = false,
+}: HomeViewProps) {
+  const {
+    cart: liveCart,
     itemCount,
-    subtotal: formatted,
-    total: formatted,
-  };
-}
+    busy: cartBusy,
+    error: cartError,
+    open: cartOpen,
+    pendingProductId,
+    addToCart,
+    openCart,
+    closeCart,
+    updateQuantity,
+    removeLine,
+    applyCoupon,
+    removeCoupon,
+    setNote,
+    checkout,
+  } = useCart();
 
-/** Complete Kix landing page composed strictly from design system primitives and Wix DTO shapes. */
-export function HomeView({ categories, newArrivals, popularProducts }: HomeViewProps) {
   const [activeNav, setActiveNav] = useState<string>('MEN');
   const [heroIndex, setHeroIndex] = useState<number>(0);
   const [promoIndex, setPromoIndex] = useState<number>(0);
-  const [cart, setCart] = useState<Cart>(INITIAL_HOME_CART);
-  const [cartOpen, setCartOpen] = useState<boolean>(false);
+  const [quickAddTarget, setQuickAddTarget] = useState<{
+    product: ProductSummary;
+    section: 'new_arrivals' | 'popular';
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
-  const heroSlide = HOME_HERO_SLIDES[heroIndex] ?? HOME_HERO_SLIDES[0];
-  const promoSlide = HOME_PROMO_SLIDES[promoIndex] ?? HOME_PROMO_SLIDES[0];
+  const cart = liveCart ?? INITIAL_HOME_CART;
+  const heroSlide = heroSlides[heroIndex] ?? heroSlides[0];
+  const promoSlide = promoSlides[promoIndex] ?? promoSlides[0];
+
+  const heroImg = heroSlide?.imageUrl
+    ? imgAttrs(heroSlide.imageUrl, '(min-width: 1024px) 44vw, 92vw')
+    : null;
+  const promoImg = promoSlide?.imageUrl
+    ? imgAttrs(promoSlide.imageUrl, '(min-width: 1024px) 42vw, 92vw')
+    : null;
 
   function notify(message: string) {
     setToast(message);
@@ -74,81 +100,145 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
   }
 
   useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && cartOpen) {
-        setCartOpen(false);
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
       if (toastTimer.current) {
         window.clearTimeout(toastTimer.current);
       }
     };
-  }, [cartOpen]);
+  }, []);
 
-  function addProductToBag(product: ProductSummary) {
-    const unitPrice = product.price;
-    const imageUrl = product.imageUrl;
-
-    setCart((prev) => {
-      const existing = prev.lines.find((line) => line.lineItemId === product.id);
-      const nextLines: CartLine[] = existing
-        ? prev.lines.map((line) => {
-            if (line.lineItemId !== product.id) return line;
-            const nextQty = Math.min(10, line.quantity + 1);
-            return {
-              ...line,
-              quantity: nextQty,
-              linePrice: formatMoney(parsePriceNumber(line.unitPrice) * nextQty),
-            };
-          })
-        : [
-            ...prev.lines,
-            {
-              lineItemId: product.id,
-              productName: product.name,
-              quantity: 1,
-              unitPrice,
-              linePrice: unitPrice,
-              compareAtLinePrice: product.compareAtPrice,
-              availableQuantity: 10,
-              imageUrl,
-              productUrl: `/products/${product.slug}`,
-              descriptionLines: [],
-              status: 'IN_STOCK',
-              subscription: '',
-            },
-          ];
-
-      return recomputeCart(nextLines);
-    });
-
-    setCartOpen(true);
-    notify(`Added ${product.name} to bag`);
-  }
-
-  function updateLineQty(lineItemId: string, qty: number) {
-    setCart((prev) => {
-      const nextLines = prev.lines.map((line) => {
-        if (line.lineItemId !== lineItemId) return line;
-        return {
-          ...line,
-          quantity: qty,
-          linePrice: formatMoney(parsePriceNumber(line.unitPrice) * qty),
-        };
-      });
-      return recomputeCart(nextLines);
-    });
-  }
-
-  function removeLine(lineItemId: string) {
-    setCart((prev) => recomputeCart(prev.lines.filter((line) => line.lineItemId !== lineItemId)));
+  function navigateTo(path: string) {
+    window.location.href = path;
   }
 
   function stepHero(delta: number) {
-    setHeroIndex((prev) => (prev + delta + HOME_HERO_SLIDES.length) % HOME_HERO_SLIDES.length);
+    if (!heroSlides.length) return;
+    setHeroIndex((prev) => (prev + delta + heroSlides.length) % heroSlides.length);
+  }
+
+  function handleSelectNav(item: string) {
+    setActiveNav(item);
+    const target = NAV_ROUTE_MAP[item];
+    if (!target) return;
+    if (target.categorySlug) {
+      track(
+        'category_clicked',
+        {
+          category_id: target.categorySlug,
+          category_slug: target.categorySlug,
+          position: NAV_ITEMS.indexOf(item as (typeof NAV_ITEMS)[number]),
+          source: 'header_nav',
+        },
+        { immediate: true },
+      );
+    }
+    navigateTo(target.href);
+  }
+
+  function handleHeroCta() {
+    if (!heroSlide) return;
+    track(
+      'promotion_clicked',
+      {
+        promotion_id: heroSlide.id,
+        promotion_type: 'hero',
+        slide_index: heroIndex,
+        target_slug: heroSlide.targetSlug,
+        target_type: heroSlide.targetType,
+      },
+      { immediate: true },
+    );
+    if (heroSlide.productId) {
+      track(
+        'product_clicked',
+        {
+          product_id: heroSlide.productId,
+          product_slug: heroSlide.targetSlug,
+          section: 'hero',
+          position: heroIndex,
+        },
+        { immediate: true },
+      );
+    }
+    navigateTo(`/products/${encodeURIComponent(heroSlide.targetSlug)}`);
+  }
+
+  function handlePromoCta() {
+    if (!promoSlide) return;
+    track(
+      'promotion_clicked',
+      {
+        promotion_id: promoSlide.id,
+        promotion_type: 'limited_collection',
+        slide_index: promoIndex,
+        target_slug: promoSlide.targetSlug,
+        target_type: promoSlide.targetType,
+      },
+      { immediate: true },
+    );
+    const dest =
+      promoSlide.targetSlug === 'sports'
+        ? '/shop'
+        : `/category/${encodeURIComponent(promoSlide.targetSlug)}`;
+    navigateTo(dest);
+  }
+
+  function handleCategoryClick(category: Category, index: number) {
+    track(
+      'category_clicked',
+      {
+        category_id: category.id,
+        category_slug: category.slug,
+        position: index,
+        source: 'home_grid',
+      },
+      { immediate: true },
+    );
+    navigateTo(`/category/${encodeURIComponent(category.slug)}`);
+  }
+
+  function handleProductClick(
+    product: ProductSummary,
+    section: 'new_arrivals' | 'popular',
+    index: number,
+  ) {
+    track(
+      'product_clicked',
+      {
+        product_id: product.id,
+        product_slug: product.slug,
+        section,
+        position: index,
+        price_label: product.price,
+        is_on_sale: Boolean(product.compareAtPrice),
+      },
+      { immediate: true },
+    );
+    navigateTo(`/products/${encodeURIComponent(product.slug)}`);
+  }
+
+  function handleAddToBag(product: ProductSummary, section: 'new_arrivals' | 'popular') {
+    if (product.quickAddable) {
+      track('add_to_cart_clicked', {
+        product_id: product.id,
+        product_slug: product.slug,
+        section,
+        source: 'home_quick_add_submit',
+        variant_id: product.minPriceVariantId ?? undefined,
+      });
+      void addToCart(product.id, product.minPriceVariantId, 1)
+        .then(() => notify(`Added ${product.name} to bag`))
+        .catch(() => {});
+      return;
+    }
+
+    track('add_to_cart_clicked', {
+      product_id: product.id,
+      product_slug: product.slug,
+      section,
+      source: 'home_quick_add_open',
+    });
+    setQuickAddTarget({ product, section });
   }
 
   return (
@@ -156,15 +246,10 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
       <SiteHeader
         navItems={NAV_ITEMS}
         activeNav={activeNav}
-        bagCount={cart.itemCount}
-        onSelectNav={(item) => {
-          setActiveNav(item);
-          notify(`${item} collection — catalog route ready next`);
-        }}
-        onOpenBag={() => setCartOpen(true)}
-        onOpenProfile={() => {
-          window.location.href = '/sign-in';
-        }}
+        bagCount={itemCount}
+        onSelectNav={handleSelectNav}
+        onOpenBag={openCart}
+        onOpenProfile={() => navigateTo('/sign-in')}
         onBrandClick={() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -172,60 +257,66 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
 
       <main className="home-container">
         {/* Hero Carousel */}
-        <section aria-label="Featured Release">
-          <div className="kix-banner-card kix-banner-card--hero">
-            <div className="kix-banner-copy">
-              <p className="kix-banner-eyebrow">{heroSlide.eyebrow}</p>
-              <h1 className="kix-banner-title">{heroSlide.title}</h1>
-              <p className="kix-banner-sub">{heroSlide.subtitle}</p>
-              <Button
-                variant="primary"
-                showChevron={false}
-                className="kix-btn--compact"
-                onClick={() => notify(`${heroSlide.title} — product page coming next`)}
-              >
-                {heroSlide.ctaLabel}
-              </Button>
-            </div>
+        {heroSlide && (
+          <section aria-label="Featured Release">
+            <div className="kix-banner-card kix-banner-card--hero">
+              <div className="kix-banner-copy">
+                <p className="kix-banner-eyebrow">{heroSlide.eyebrow}</p>
+                <h1 className="kix-banner-title">{heroSlide.title}</h1>
+                <p className="kix-banner-sub">{heroSlide.subtitle}</p>
+                <Button
+                  variant="primary"
+                  showChevron={false}
+                  className="kix-btn--compact"
+                  onClick={handleHeroCta}
+                >
+                  {heroSlide.ctaLabel}
+                </Button>
+              </div>
 
-            <div className={`kix-banner-media ${heroSlide.blendImage ? 'kix-tile-blend' : ''}`.trim()}>
-              <img src={heroSlide.imageUrl} alt={heroSlide.title} />
-            </div>
+              <div className={`kix-banner-media ${heroSlide.blendImage ? 'kix-tile-blend' : ''}`.trim()}>
+                {heroImg && 'src' in heroImg ? (
+                  <img {...heroImg} alt={heroSlide.title} />
+                ) : (
+                  <div className="kix-banner-placeholder" aria-hidden="true" />
+                )}
+              </div>
 
-            <div className="kix-carousel-dots kix-carousel-dots--hero" role="tablist" aria-label="Hero slides">
-              {HOME_HERO_SLIDES.map((slide, idx) => (
+              <div className="kix-carousel-dots kix-carousel-dots--hero" role="tablist" aria-label="Hero slides">
+                {heroSlides.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === heroIndex}
+                    aria-label={`Show ${slide.title}`}
+                    className={`kix-carousel-dot ${idx === heroIndex ? 'is-active' : ''}`.trim()}
+                    onClick={() => setHeroIndex(idx)}
+                  />
+                ))}
+              </div>
+
+              <div className="kix-carousel-arrows">
                 <button
-                  key={slide.id}
                   type="button"
-                  role="tab"
-                  aria-selected={idx === heroIndex}
-                  aria-label={`Show ${slide.title}`}
-                  className={`kix-carousel-dot ${idx === heroIndex ? 'is-active' : ''}`.trim()}
-                  onClick={() => setHeroIndex(idx)}
-                />
-              ))}
+                  className="kix-carousel-arrow"
+                  aria-label="Previous hero slide"
+                  onClick={() => stepHero(-1)}
+                >
+                  <ArrowLeft size={16} strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  className="kix-carousel-arrow"
+                  aria-label="Next hero slide"
+                  onClick={() => stepHero(1)}
+                >
+                  <ArrowRight size={16} strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
-
-            <div className="kix-carousel-arrows">
-              <button
-                type="button"
-                className="kix-carousel-arrow"
-                aria-label="Previous hero slide"
-                onClick={() => stepHero(-1)}
-              >
-                <ArrowLeft size={16} strokeWidth={1.75} />
-              </button>
-              <button
-                type="button"
-                className="kix-carousel-arrow"
-                aria-label="Next hero slide"
-                onClick={() => stepHero(1)}
-              >
-                <ArrowRight size={16} strokeWidth={1.75} />
-              </button>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Shop by Category */}
         <section className="home-section" aria-labelledby="heading-categories">
@@ -236,23 +327,31 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
             <button
               type="button"
               className="home-view-all"
-              onClick={() => notify('Full category directory coming on /shop')}
+              onClick={() => navigateTo('/shop')}
             >
               View All
             </button>
           </div>
 
-          <div className="home-cat-grid">
-            {categories.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                tileBg={HOME_TILE_BACKGROUNDS[category.id] ?? 'var(--tile-sand)'}
-                blendImage={HOME_BLEND_IDS.has(category.id)}
-                onSelect={(cat) => notify(`${cat.name} category — /category/${cat.slug} coming next`)}
-              />
-            ))}
-          </div>
+          {categories.length > 0 ? (
+            <div className="home-cat-grid">
+              {categories.map((category, idx) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  tileBg={HOME_TILE_BACKGROUNDS[category.slug] ?? HOME_TILE_BACKGROUNDS[category.id] ?? 'var(--tile-sand)'}
+                  blendImage={HOME_BLEND_IDS.has(category.id)}
+                  onSelect={(cat) => handleCategoryClick(cat, idx)}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="kix-empty-state">
+              {catalogError
+                ? 'Categories are temporarily unavailable right now.'
+                : 'No categories are available yet.'}
+            </p>
+          )}
         </section>
 
         {/* New Arrivals */}
@@ -264,65 +363,80 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
             <button
               type="button"
               className="home-view-all"
-              onClick={() => notify('All new arrivals coming on /shop')}
+              onClick={() => navigateTo('/category/new-arrivals')}
             >
               View All
             </button>
           </div>
 
-          <div className="home-arrivals-grid">
-            {newArrivals.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                tileBg={HOME_TILE_BACKGROUNDS[product.id] ?? 'var(--tile-sand)'}
-                blendImage={HOME_BLEND_IDS.has(product.id)}
-                tileClassName="kix-product-tile--arrivals"
-                priceLayout="inline"
-                showRating={false}
-                onSelect={(item) => notify(`${item.name} — product page coming next`)}
-                onAddToBag={addProductToBag}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Mid-page Limited Collection Promo Carousel */}
-        <section aria-label="Limited Collection">
-          <div className="kix-banner-card kix-banner-card--promo">
-            <div className="kix-banner-copy">
-              <p className="kix-banner-eyebrow">{promoSlide.eyebrow}</p>
-              <h2 className="kix-banner-title kix-banner-title--promo">{promoSlide.title}</h2>
-              <p className="kix-banner-sub">{promoSlide.subtitle}</p>
-              <Button
-                variant="primary"
-                showChevron={false}
-                className="kix-btn--compact"
-                onClick={() => notify(`${promoSlide.eyebrow} — collection view coming next`)}
-              >
-                {promoSlide.ctaLabel}
-              </Button>
-            </div>
-
-            <div className={`kix-banner-media ${promoSlide.blendImage ? 'kix-tile-blend' : ''}`.trim()}>
-              <img src={promoSlide.imageUrl} alt={promoSlide.title} />
-            </div>
-
-            <div className="kix-carousel-dots kix-carousel-dots--promo" role="tablist" aria-label="Collection slides">
-              {HOME_PROMO_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === promoIndex}
-                  aria-label={`Show ${slide.title}`}
-                  className={`kix-carousel-dot kix-carousel-dot--light ${idx === promoIndex ? 'is-active' : ''}`.trim()}
-                  onClick={() => setPromoIndex(idx)}
+          {newArrivals.length > 0 ? (
+            <div className="home-arrivals-grid">
+              {newArrivals.map((product, idx) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  tileBg={HOME_TILE_BACKGROUNDS[product.slug] ?? HOME_TILE_BACKGROUNDS[product.id] ?? 'var(--tile-sand)'}
+                  blendImage={HOME_BLEND_IDS.has(product.id)}
+                  tileClassName="kix-product-tile--arrivals"
+                  priceLayout="inline"
+                  showRating={false}
+                  adding={pendingProductId === product.id}
+                  onSelect={(item) => handleProductClick(item, 'new_arrivals', idx)}
+                  onAddToBag={(item) => handleAddToBag(item, 'new_arrivals')}
                 />
               ))}
             </div>
-          </div>
+          ) : (
+            <p className="kix-empty-state">
+              {catalogError
+                ? 'New arrivals are temporarily unavailable right now.'
+                : 'No new arrivals are available yet.'}
+            </p>
+          )}
         </section>
+
+        {/* Mid-page Limited Collection Promo Carousel */}
+        {promoSlide && (
+          <section aria-label="Limited Collection">
+            <div className="kix-banner-card kix-banner-card--promo">
+              <div className="kix-banner-copy">
+                <p className="kix-banner-eyebrow">{promoSlide.eyebrow}</p>
+                <h2 className="kix-banner-title kix-banner-title--promo">{promoSlide.title}</h2>
+                <p className="kix-banner-sub">{promoSlide.subtitle}</p>
+                <Button
+                  variant="primary"
+                  showChevron={false}
+                  className="kix-btn--compact"
+                  onClick={handlePromoCta}
+                >
+                  {promoSlide.ctaLabel}
+                </Button>
+              </div>
+
+              <div className={`kix-banner-media ${promoSlide.blendImage ? 'kix-tile-blend' : ''}`.trim()}>
+                {promoImg && 'src' in promoImg ? (
+                  <img {...promoImg} alt={promoSlide.title} />
+                ) : (
+                  <div className="kix-banner-placeholder" aria-hidden="true" />
+                )}
+              </div>
+
+              <div className="kix-carousel-dots kix-carousel-dots--promo" role="tablist" aria-label="Collection slides">
+                {promoSlides.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === promoIndex}
+                    aria-label={`Show ${slide.title}`}
+                    className={`kix-carousel-dot kix-carousel-dot--light ${idx === promoIndex ? 'is-active' : ''}`.trim()}
+                    onClick={() => setPromoIndex(idx)}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Popular Right Now */}
         <section className="home-section" aria-labelledby="heading-popular">
@@ -333,26 +447,35 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
             <button
               type="button"
               className="home-view-all"
-              onClick={() => notify('All popular shoes coming on /shop')}
+              onClick={() => navigateTo('/category/popular')}
             >
               View All
             </button>
           </div>
 
-          <div className="home-popular-grid">
-            {popularProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                tileBg={HOME_TILE_BACKGROUNDS[product.id] ?? 'var(--tile-sand)'}
-                blendImage={HOME_BLEND_IDS.has(product.id)}
-                priceLayout="stacked"
-                showRating={false}
-                onSelect={(item) => notify(`${item.name} — product page coming next`)}
-                onAddToBag={addProductToBag}
-              />
-            ))}
-          </div>
+          {popularProducts.length > 0 ? (
+            <div className="home-popular-grid">
+              {popularProducts.map((product, idx) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  tileBg={HOME_TILE_BACKGROUNDS[product.slug] ?? HOME_TILE_BACKGROUNDS[product.id] ?? 'var(--tile-sand)'}
+                  blendImage={HOME_BLEND_IDS.has(product.id)}
+                  priceLayout="stacked"
+                  showRating={false}
+                  adding={pendingProductId === product.id}
+                  onSelect={(item) => handleProductClick(item, 'popular', idx)}
+                  onAddToBag={(item) => handleAddToBag(item, 'popular')}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="kix-empty-state">
+              {catalogError
+                ? 'Popular products are temporarily unavailable right now.'
+                : 'No popular products are available yet.'}
+            </p>
+          )}
         </section>
 
         {/* Members Get More */}
@@ -375,7 +498,19 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
         columns={HOME_FOOTER_COLUMNS}
         onLinkClick={(label, slug) => {
           if (slug === 'design-system') {
-            window.location.href = '/design-system';
+            navigateTo('/design-system');
+            return;
+          }
+          if (slug === 'men' || slug === 'women' || slug === 'kids') {
+            navigateTo(`/category/${slug}`);
+            return;
+          }
+          if (slug === 'customize' || slug === 'sale') {
+            navigateTo('/shop');
+            return;
+          }
+          if (slug === 'orders') {
+            navigateTo('/account');
             return;
           }
           notify(`${label} page coming next`);
@@ -384,13 +519,27 @@ export function HomeView({ categories, newArrivals, popularProducts }: HomeViewP
         onSocialClick={(network) => notify(`Kix ${network} channel`)}
       />
 
+      {quickAddTarget && (
+        <QuickAddModal
+          product={quickAddTarget.product}
+          section={quickAddTarget.section}
+          onClose={() => setQuickAddTarget(null)}
+          onAdded={(prod) => notify(`Added ${prod.name} to bag`)}
+        />
+      )}
+
       <CartPreviewDrawer
         open={cartOpen}
         cart={cart}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={updateLineQty}
-        onRemoveLine={removeLine}
-        onCheckout={() => notify(`Proceeding to Wix Checkout (${cart.itemCount} items, ${cart.subtotal})`)}
+        busy={cartBusy}
+        error={cartError}
+        onClose={closeCart}
+        onUpdateQty={(lineItemId, qty) => void updateQuantity(lineItemId, qty).catch(() => {})}
+        onRemoveLine={(lineItemId) => void removeLine(lineItemId).catch(() => {})}
+        onApplyCoupon={applyCoupon}
+        onRemoveCoupon={removeCoupon}
+        onSetNote={setNote}
+        onCheckout={() => void checkout().catch(() => {})}
       />
 
       {toast && (

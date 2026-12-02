@@ -165,6 +165,8 @@ export interface HomeBannerSlide {
   subtitle: string;
   ctaLabel: string;
   targetSlug: string;
+  targetType: 'product' | 'category';
+  productId?: string;
   imageUrl: string;
   blendImage?: boolean;
 }
@@ -219,18 +221,18 @@ function makeProductSummary(input: {
 }
 
 export const HOME_TILE_BACKGROUNDS: Record<string, string> = {
-  'cat-lifestyle': 'var(--tile-sand)',
-  'cat-running': 'var(--tile-mint)',
-  'cat-basketball': 'var(--tile-peach)',
-  'cat-skate': 'var(--tile-pink)',
-  'cat-training': 'var(--tile-lavender)',
-  'kix-apex-1-retro': 'var(--tile-sand)',
-  'kix-stride-1-high': 'var(--tile-mint)',
-  'kix-velocity-low': 'var(--tile-blush)',
-  'kix-tanko-high-pro': 'var(--tile-mint)',
-  'kix-zoom-tempo': 'var(--tile-peach)',
-  'kix-span-ii-pro': 'var(--tile-lavender)',
-  'kix-huarache-air': 'var(--tile-pink)',
+  lifestyle: 'var(--tile-sand)',
+  running: 'var(--tile-mint)',
+  basketball: 'var(--tile-peach)',
+  skate: 'var(--tile-pink)',
+  training: 'var(--tile-lavender)',
+  'kix-court-1-retro': 'var(--tile-sand)',
+  'kix-strap-high-lx': 'var(--tile-blush)',
+  'kix-summit-high': 'var(--tile-mint)',
+  'kix-meridian-premium': 'var(--tile-sand)',
+  'kix-nightshift-high': 'var(--tile-mint)',
+  'kix-orbit-high': 'var(--tile-lilac)',
+  'kix-sandlot-suede': 'var(--tile-peach)',
 };
 
 export const HOME_BLEND_IDS = new Set<string>();
@@ -350,43 +352,47 @@ export const HOME_POPULAR_PRODUCTS: ProductSummary[] = [
 
 export const HOME_HERO_SLIDES: HomeBannerSlide[] = [
   {
-    id: 'hero-apex',
+    id: 'hero-court-1-retro',
     eyebrow: 'NEW RELEASE',
-    title: 'KIX APEX 1 RETRO',
+    title: 'KIX COURT 1 RETRO',
     subtitle: 'Timeless style. Reimagined for today.',
     ctaLabel: 'Shop Now',
-    targetSlug: 'kix-apex-1-retro',
-    imageUrl: '/images/unsplash/sand-stone-sneaker.jpg',
+    targetSlug: 'kix-court-1-retro',
+    targetType: 'product',
+    imageUrl: '',
     blendImage: false,
   },
   {
-    id: 'hero-velocity',
+    id: 'hero-strap-high-lx',
     eyebrow: '3D STUDIO',
-    title: 'KIX VELOCITY LOW',
-    subtitle: 'Crisp court leather ready to recolor in 3D.',
+    title: 'KIX STRAP HIGH LX',
+    subtitle: 'High-top silhouette ready to customize in 3D.',
     ctaLabel: 'Shop Now',
-    targetSlug: 'kix-velocity-low',
-    imageUrl: '/images/unsplash/studio-box-sneaker.jpg',
+    targetSlug: 'kix-strap-high-lx',
+    targetType: 'product',
+    imageUrl: '',
     blendImage: false,
   },
   {
-    id: 'hero-stride',
+    id: 'hero-summit-high',
     eyebrow: 'SEASON DROP',
-    title: 'KIX STRIDE 1 HIGH',
+    title: 'KIX SUMMIT HIGH',
     subtitle: 'Full-grain comfort built for daily momentum.',
     ctaLabel: 'Shop Now',
-    targetSlug: 'kix-stride-1-high',
-    imageUrl: '/images/unsplash/cream-gum-sneaker.jpg',
+    targetSlug: 'kix-summit-high',
+    targetType: 'product',
+    imageUrl: '',
     blendImage: false,
   },
   {
-    id: 'hero-tempo',
-    eyebrow: 'COURT ARCHIVE',
-    title: 'KIX ZOOM TEMPO',
-    subtitle: 'Warm suede craft with all-day bounce.',
+    id: 'hero-pacer-2',
+    eyebrow: 'TRACK EDITION',
+    title: 'KIX PACER 2',
+    subtitle: 'Responsive cushioning tuned for fast miles.',
     ctaLabel: 'Shop Now',
-    targetSlug: 'kix-zoom-tempo',
-    imageUrl: '/images/unsplash/olive-knit-sneaker.jpg',
+    targetSlug: 'kix-pacer-2',
+    targetType: 'product',
+    imageUrl: '',
     blendImage: false,
   },
 ];
@@ -398,18 +404,20 @@ export const HOME_PROMO_SLIDES: HomeBannerSlide[] = [
     title: "BUILT FOR WHAT'S NEXT",
     subtitle: 'Icons, reimagined.',
     ctaLabel: 'Explore',
-    targetSlug: 'limited-collection',
-    imageUrl: '/images/unsplash/navy-minimal-sneaker.jpg',
+    targetSlug: 'sports',
+    targetType: 'category',
+    imageUrl: '',
     blendImage: false,
   },
   {
-    id: 'promo-retro',
-    eyebrow: 'CUSTOM LAB',
+    id: 'promo-lifestyle',
+    eyebrow: 'COURT ARCHIVE',
     title: 'SHAPE EVERY DETAIL',
-    subtitle: 'Spin in 3D. Make every panel yours.',
+    subtitle: 'Heritage leather built for daily movement.',
     ctaLabel: 'Explore',
-    targetSlug: 'customize',
-    imageUrl: '/images/unsplash/sand-stone-sneaker.jpg',
+    targetSlug: 'lifestyle',
+    targetType: 'category',
+    imageUrl: '',
     blendImage: false,
   },
   {
@@ -419,7 +427,8 @@ export const HOME_PROMO_SLIDES: HomeBannerSlide[] = [
     subtitle: 'Suede grip tuned for concrete.',
     ctaLabel: 'Explore',
     targetSlug: 'skate',
-    imageUrl: '/images/unsplash/cream-gum-sneaker.jpg',
+    targetType: 'category',
+    imageUrl: '',
     blendImage: false,
   },
   {
@@ -429,7 +438,8 @@ export const HOME_PROMO_SLIDES: HomeBannerSlide[] = [
     subtitle: 'Clean lines, zero drag.',
     ctaLabel: 'Explore',
     targetSlug: 'running',
-    imageUrl: '/images/unsplash/olive-knit-sneaker.jpg',
+    targetType: 'category',
+    imageUrl: '',
     blendImage: false,
   },
 ];

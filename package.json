@@ -23,7 +23,11 @@
     "astro": "^5.8.0",
     "lucide-react": "^1.85.0",
     "posthog-js": "^1.456.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "@wix/stores": "^1.0.888",
+    "@wix/categories": "^1.0.220",
+    "@wix/ecom": "^1.0.2451",
+    "@wix/redirects": "^1.0.125"
   },
   "devDependencies": {
     "@astrojs/react": "^4.3.0",

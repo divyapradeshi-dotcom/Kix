@@ -41,6 +41,34 @@ export interface AnalyticsEventMap {
   member_sign_out_requested: {
     location: "header" | "account" | "auth";
   };
+  product_clicked: {
+    product_id: string;
+    product_slug: string;
+    section: "new_arrivals" | "popular" | "hero";
+    position: number;
+    price_label?: string;
+    is_on_sale?: boolean;
+  };
+  promotion_clicked: {
+    promotion_id: string;
+    promotion_type: "hero" | "limited_collection";
+    slide_index: number;
+    target_slug: string;
+    target_type: "product" | "category";
+  };
+  category_clicked: {
+    category_id: string;
+    category_slug: string;
+    position: number;
+    source: "home_grid" | "header_nav" | "promo";
+  };
+  add_to_cart_clicked: {
+    product_id: string;
+    product_slug: string;
+    section: "new_arrivals" | "popular";
+    source: "home_quick_add_open" | "home_quick_add_submit";
+    variant_id?: string;
+  };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;

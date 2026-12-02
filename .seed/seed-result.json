@@ -1,0 +1,357 @@
+{
+  "categories": {
+    "created": 0,
+    "reused": 11,
+    "verifiedCount": 11,
+    "catImageFailures": [],
+    "items": [
+      {
+        "id": "1476eb81-e5f4-4c67-8c26-4370f291a5d0",
+        "name": "Training",
+        "slug": "training",
+        "parentId": "971c33e9-37c2-4b4b-823a-63ef86e4adc1",
+        "hasImage": true
+      },
+      {
+        "id": "222aa57a-efb8-4bdf-83c9-1587c4475cb7",
+        "name": "Kids",
+        "slug": "kids",
+        "parentId": null,
+        "hasImage": false
+      },
+      {
+        "id": "3aa9f2cb-bf25-4e98-b9f5-d38d787739f6",
+        "name": "New Arrivals",
+        "slug": "new-arrivals",
+        "parentId": null,
+        "hasImage": false
+      },
+      {
+        "id": "533cd043-3724-49a9-99f3-f9febdba8327",
+        "name": "Lifestyle",
+        "slug": "lifestyle",
+        "parentId": "971c33e9-37c2-4b4b-823a-63ef86e4adc1",
+        "hasImage": true
+      },
+      {
+        "id": "59568345-5e97-4c8b-871f-06112a7b876f",
+        "name": "Women",
+        "slug": "women",
+        "parentId": null,
+        "hasImage": false
+      },
+      {
+        "id": "60599a44-004b-4fcf-bc67-c7e95a282d87",
+        "name": "Men",
+        "slug": "men",
+        "parentId": null,
+        "hasImage": false
+      },
+      {
+        "id": "700cd130-4bb4-4a3c-a8c4-a8fb003d6d56",
+        "name": "Basketball",
+        "slug": "basketball",
+        "parentId": "971c33e9-37c2-4b4b-823a-63ef86e4adc1",
+        "hasImage": true
+      },
+      {
+        "id": "971c33e9-37c2-4b4b-823a-63ef86e4adc1",
+        "name": "Sports",
+        "slug": "sports",
+        "parentId": null,
+        "hasImage": false
+      },
+      {
+        "id": "979855ea-57c5-4589-89c7-5a163fcd16f0",
+        "name": "Popular",
+        "slug": "popular",
+        "parentId": null,
+        "hasImage": false
+      },
+      {
+        "id": "df9a9628-a135-4fc6-a991-ac23168bf0fc",
+        "name": "Running",
+        "slug": "running",
+        "parentId": "971c33e9-37c2-4b4b-823a-63ef86e4adc1",
+        "hasImage": true
+      },
+      {
+        "id": "fb8e402c-b763-4cc5-ba75-df5a99103509",
+        "name": "Skate",
+        "slug": "skate",
+        "parentId": "971c33e9-37c2-4b4b-823a-63ef86e4adc1",
+        "hasImage": true
+      }
+    ]
+  },
+  "products": {
+    "createdCount": 0,
+    "reusedCount": 12,
+    "verifiedCount": 12,
+    "createFailures": [],
+    "inventoryErrors": null,
+    "imagesAttached": 12,
+    "attachFailures": [],
+    "photoUploadFailures": [],
+    "choiceImagesLinked": 24,
+    "choiceLinkFailures": [],
+    "items": [
+      {
+        "id": "74e558bf-e0b5-4b24-b901-7e1ce8e28545",
+        "name": "Kix Circuit Trainer",
+        "slug": "kix-circuit-trainer",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-circuit-trainer-features",
+          "kix-circuit-trainer-materials",
+          "kix-circuit-trainer-care"
+        ],
+        "directCategories": 4,
+        "variantCount": 20
+      },
+      {
+        "id": "342a9f52-7062-4fe5-956f-bf4c141772de",
+        "name": "Kix Court 1 Retro",
+        "slug": "kix-court-1-retro",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-court-1-retro-features",
+          "kix-court-1-retro-materials",
+          "kix-court-1-retro-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "e426c99e-19a0-4995-a728-1987cd26e501",
+        "name": "Kix Drill TR",
+        "slug": "kix-drill-tr",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-drill-tr-features",
+          "kix-drill-tr-materials",
+          "kix-drill-tr-care"
+        ],
+        "directCategories": 4,
+        "variantCount": 20
+      },
+      {
+        "id": "2b9fc1b7-d052-459e-8287-581345cbb41f",
+        "name": "Kix Meridian Premium",
+        "slug": "kix-meridian-premium",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-meridian-premium-features",
+          "kix-meridian-premium-materials",
+          "kix-meridian-premium-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "07115d59-820a-492f-b4d1-58e9f898962e",
+        "name": "Kix Mini Court",
+        "slug": "kix-mini-court",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-mini-court-features",
+          "kix-mini-court-materials",
+          "kix-mini-court-care"
+        ],
+        "directCategories": 4,
+        "variantCount": 14
+      },
+      {
+        "id": "8766b97a-04f4-4eb7-b45f-bf5955e9df58",
+        "name": "Kix Nightshift High",
+        "slug": "kix-nightshift-high",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-nightshift-high-features",
+          "kix-nightshift-high-materials",
+          "kix-nightshift-high-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "42378910-b03e-4cd1-a433-79c3a595ad74",
+        "name": "Kix Orbit High",
+        "slug": "kix-orbit-high",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-orbit-high-features",
+          "kix-orbit-high-materials",
+          "kix-orbit-high-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "f794e9b9-817a-4b89-a4e9-41f79c50a2e1",
+        "name": "Kix Pacer 2",
+        "slug": "kix-pacer-2",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-pacer-2-features",
+          "kix-pacer-2-materials",
+          "kix-pacer-2-care"
+        ],
+        "directCategories": 4,
+        "variantCount": 20
+      },
+      {
+        "id": "5d83e78e-8540-4b48-82ae-92bfdc480034",
+        "name": "Kix Sandlot Suede",
+        "slug": "kix-sandlot-suede",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-sandlot-suede-features",
+          "kix-sandlot-suede-materials",
+          "kix-sandlot-suede-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "26a1a5c9-5b88-41c2-967e-9daa9e4fc78b",
+        "name": "Kix Strap High LX",
+        "slug": "kix-strap-high-lx",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-strap-high-lx-features",
+          "kix-strap-high-lx-materials",
+          "kix-strap-high-lx-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "f357caee-da5d-4118-b7dc-8b19383af5b8",
+        "name": "Kix Summit High",
+        "slug": "kix-summit-high",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-summit-high-features",
+          "kix-summit-high-materials",
+          "kix-summit-high-care"
+        ],
+        "directCategories": 5,
+        "variantCount": 20
+      },
+      {
+        "id": "d552ec69-ee99-4fea-bbbb-a7028952c8a3",
+        "name": "Kix Tempo Run",
+        "slug": "kix-tempo-run",
+        "currency": "USD",
+        "galleryCount": 2,
+        "linkedChoices": 2,
+        "modifiersCount": 1,
+        "infoSectionNames": [
+          "kix-tempo-run-features",
+          "kix-tempo-run-materials",
+          "kix-tempo-run-care"
+        ],
+        "directCategories": 4,
+        "variantCount": 20
+      }
+    ]
+  },
+  "preexisting": [
+    {
+      "id": "af654225-662f-42e5-ac51-fbebc88f63ed",
+      "name": "Ceramic Flower Vase",
+      "slug": "ceramic-flower-vase"
+    },
+    {
+      "id": "fedfcb20-1ad2-405b-950b-e65112bb6222",
+      "name": "Minimalist Tote Bag",
+      "slug": "minimalist-tote-bag"
+    },
+    {
+      "id": "ca71fee6-1fc9-4a57-8fa7-967c8edcaabb",
+      "name": "Hydrating Eye Serum - Pre Order",
+      "slug": "hydrating-eye-serum"
+    },
+    {
+      "id": "99684dfe-d36a-4869-858a-dba67af9b993",
+      "name": "Knitted Golf Sweater",
+      "slug": "knitted-golf-sweater"
+    },
+    {
+      "id": "d86d7bea-fe19-4654-a597-bfe8dd449407",
+      "name": "Round Eyeglasses",
+      "slug": "round-eyeglasses"
+    },
+    {
+      "id": "42941ee7-1707-4b5d-a7d7-41e12da6ab9e",
+      "name": "Solid Wood Chair",
+      "slug": "solid-wood-chair"
+    },
+    {
+      "id": "96ff5295-1660-40d1-89e4-d1f1a34309be",
+      "name": "Foaming Facial Cleanser",
+      "slug": "foaming-facial-cleanser"
+    },
+    {
+      "id": "618dcfe4-8d85-40a9-87c6-0dea57abe644",
+      "name": "Baseball Cap",
+      "slug": "baseball-cap"
+    },
+    {
+      "id": "1190303d-1fb5-40ca-bb60-2d5c1af3ae97",
+      "name": "Stainless Steel Water Bottle",
+      "slug": "stainless-steel-water-bottle"
+    },
+    {
+      "id": "f68519fb-2095-4dfc-8684-ec55d60c2adc",
+      "name": "Essential Oil Diffuser",
+      "slug": "essential-oil-diffuser"
+    },
+    {
+      "id": "d2dc8bef-0a26-414a-b1dc-7bbba867bc6a",
+      "name": "Textured Loop Earrings",
+      "slug": "textured-loop-earrings"
+    },
+    {
+      "id": "df8ae122-9a06-4fa2-96bb-4b058db5959f",
+      "name": "Crew T-Shirt",
+      "slug": "crew-t-shirt"
+    }
+  ],
+  "dashboardProductsUrl": "https://manage.wix.com/dashboard/67675c33-2bde-407b-8961-be22f9710896/wix-stores/products",
+  "dashboardCategoriesUrl": "https://manage.wix.com/dashboard/67675c33-2bde-407b-8961-be22f9710896/wix-stores/categories/list"
+}

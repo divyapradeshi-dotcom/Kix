@@ -1716,3 +1716,249 @@ a {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Storefront Tiles, Live Cart Drawer Extras & Quick-Add Modal
+   ========================================================================== */
+
+.kix-tile-placeholder,
+.kix-banner-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.kix-empty-state {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.kix-cart-line-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kix-cart-line-meta {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+.kix-cart-extras {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kix-cart-coupon-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kix-cart-coupon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.kix-cart-note-input {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--color-text);
+  background: var(--color-card);
+  resize: vertical;
+}
+
+.kix-cart-note-input:focus {
+  outline: 2px solid var(--color-black);
+  outline-offset: 1px;
+}
+
+.kix-cart-footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kix-cart-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.kix-cart-summary-label {
+  color: var(--color-text-secondary);
+}
+
+.kix-cart-summary-value {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.kix-cart-summary-discount {
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.kix-cart-summary-row--total {
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.kix-cart-checkout-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Quick-Add Option Picker Modal */
+.kix-quickadd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(17, 17, 17, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.kix-quickadd-panel {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  outline: none;
+}
+
+.kix-quickadd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kix-quickadd-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kix-quickadd-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--tile-sand);
+  flex-shrink: 0;
+}
+
+.kix-quickadd-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kix-quickadd-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.kix-quickadd-loading {
+  padding: 20px 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.kix-quickadd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kix-quickadd-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kix-quickadd-legend {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text);
+  padding: 0;
+}
+
+.kix-quickadd-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kix-quickadd-sizes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.kix-quickadd-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .kix-quickadd-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .kix-quickadd-panel {
+    max-width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}

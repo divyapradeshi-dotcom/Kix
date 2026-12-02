@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShoppingBag, Star } from 'lucide-react';
 import type { ProductCardDto } from '../../../data/mock';
+import { imgAttrs } from '../../../wix/media';
 import type { ProductSummary } from '../../../wix/storefront/types';
 import { Badge } from './Badge';
 
@@ -14,6 +15,7 @@ export interface ProductCardProps<T extends AnyProductCardItem = AnyProductCardI
   tileClassName?: string;
   priceLayout?: 'stacked' | 'inline';
   showRating?: boolean;
+  adding?: boolean;
   onSelect?: (product: T) => void;
   onAddToBag?: (product: T) => void;
 }
@@ -31,6 +33,7 @@ export function ProductCard<T extends AnyProductCardItem = AnyProductCardItem>({
   tileClassName = '',
   priceLayout = 'stacked',
   showRating,
+  adding = false,
   onSelect,
   onAddToBag,
 }: ProductCardProps<T>) {
@@ -53,6 +56,7 @@ export function ProductCard<T extends AnyProductCardItem = AnyProductCardItem>({
   const badgeLabel = isLegacy ? product.badge?.label ?? null : product.ribbons[0] ?? null;
   const ratingValue = isLegacy ? product.rating : null;
   const shouldShowRating = (showRating ?? isLegacy) && typeof ratingValue === 'number';
+  const wixImg = !isLegacy && imageSrc ? imgAttrs(imageSrc, '(min-width: 1024px) 25vw, 50vw') : null;
 
   return (
     <article
@@ -68,11 +72,19 @@ export function ProductCard<T extends AnyProductCardItem = AnyProductCardItem>({
             {badgeLabel}
           </Badge>
         )}
-        <img src={imageSrc} alt={product.name} loading="lazy" />
+        {isLegacy ? (
+          <img src={imageSrc} alt={product.name} loading="lazy" />
+        ) : wixImg && 'src' in wixImg ? (
+          <img {...wixImg} alt={product.name} />
+        ) : (
+          <div className="kix-tile-placeholder" aria-hidden="true" />
+        )}
         <button
           type="button"
           className="kix-product-bag-btn"
           aria-label={`Add ${product.name} to bag`}
+          aria-busy={adding || undefined}
+          disabled={adding}
           onClick={(e) => {
             e.stopPropagation();
             onAddToBag?.(product);

@@ -2,10 +2,81 @@
 import Layout from '../layouts/Layout.astro';
 import { HomeView } from '../components/home/HomeView';
 import {
-	HOME_CATEGORIES,
-	HOME_NEW_ARRIVALS,
-	HOME_POPULAR_PRODUCTS,
+	HOME_HERO_SLIDES,
+	HOME_PROMO_SLIDES,
+	type HomeBannerSlide,
 } from '../data/mock';
+import { fetchCategories, fetchProductsByCategory } from '../wix/storefront/catalog';
+import type { Category, ProductSummary } from '../wix/storefront/types';
+
+const SPORT_ORDER = ['lifestyle', 'running', 'basketball', 'skate', 'training'];
+const PROMO_FALLBACK_PRODUCT: Record<string, string> = {
+	sports: 'kix-nightshift-high',
+	lifestyle: 'kix-meridian-premium',
+	skate: 'kix-sandlot-suede',
+	running: 'kix-tempo-run',
+};
+
+let sportCategories: Category[] = [];
+let newArrivals: ProductSummary[] = [];
+let popularProducts: ProductSummary[] = [];
+let sportsProducts: ProductSummary[] = [];
+let catalogError = false;
+
+try {
+	const allCategories = await fetchCategories();
+	const bySlug = new Map(allCategories.map((c) => [c.slug, c]));
+	const sportsCat = bySlug.get('sports');
+	const newArrivalsCat = bySlug.get('new-arrivals');
+	const popularCat = bySlug.get('popular');
+
+	if (sportsCat) {
+		sportCategories = allCategories
+			.filter((c) => c.parentId === sportsCat.id)
+			.sort((a, b) => {
+				const ia = SPORT_ORDER.indexOf(a.slug);
+				const ib = SPORT_ORDER.indexOf(b.slug);
+				if (ia !== -1 && ib !== -1) return ia - ib;
+				if (ia !== -1) return -1;
+				if (ib !== -1) return 1;
+				return a.index - b.index || a.name.localeCompare(b.name);
+			});
+	}
+
+	const [arrivalsRes, popularRes, sportsRes] = await Promise.all([
+		newArrivalsCat ? fetchProductsByCategory(newArrivalsCat.id, { limit: 3 }) : Promise.resolve([]),
+		popularCat ? fetchProductsByCategory(popularCat.id, { limit: 4 }) : Promise.resolve([]),
+		sportsCat ? fetchProductsByCategory(sportsCat.id, { limit: 24 }) : Promise.resolve([]),
+	]);
+
+	newArrivals = arrivalsRes;
+	popularProducts = popularRes;
+	sportsProducts = sportsRes;
+} catch {
+	catalogError = true;
+}
+
+const productBySlug = new Map(sportsProducts.map((p) => [p.slug, p]));
+const categoryBySlug = new Map(sportCategories.map((c) => [c.slug, c]));
+
+const heroSlides: HomeBannerSlide[] = HOME_HERO_SLIDES.map((slide) => {
+	const product = productBySlug.get(slide.targetSlug);
+	return {
+		...slide,
+		productId: product?.id,
+		title: product ? product.name.toUpperCase() : slide.title,
+		imageUrl: product?.imageUrl || slide.imageUrl,
+	};
+});
+
+const promoSlides: HomeBannerSlide[] = HOME_PROMO_SLIDES.map((slide) => {
+	const cat = categoryBySlug.get(slide.targetSlug);
+	const fallbackProd = productBySlug.get(PROMO_FALLBACK_PRODUCT[slide.targetSlug] ?? '');
+	return {
+		...slide,
+		imageUrl: fallbackProd?.imageUrl || cat?.imageUrl || slide.imageUrl,
+	};
+});
 ---
 
 <Layout
@@ -14,8 +85,11 @@ import {
 >
 	<HomeView
 		client:load
-		categories={HOME_CATEGORIES}
-		newArrivals={HOME_NEW_ARRIVALS}
-		popularProducts={HOME_POPULAR_PRODUCTS}
+		categories={sportCategories}
+		newArrivals={newArrivals}
+		popularProducts={popularProducts}
+		heroSlides={heroSlides}
+		promoSlides={promoSlides}
+		catalogError={catalogError}
 	/>
 </Layout>
