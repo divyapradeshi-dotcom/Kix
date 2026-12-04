@@ -1,0 +1,213 @@
+---
+import { orders } from '@wix/ecom';
+import { auth } from '@wix/essentials';
+import { members } from '@wix/members';
+import { productsV3 } from '@wix/stores';
+import Layout from '../layouts/Layout.astro';
+import { ThankYouView, type ThankYouOrder } from '../components/cart/ThankYouView';
+import { buildNavHrefs } from '../data/nav';
+import { imgSrc } from '../wix/media';
+import { memberId, type Raw } from '../wix/members/members-core';
+import { formatMoney } from '../wix/storefront/cart-core';
+import { fetchCategories } from '../wix/storefront/catalog';
+import type { Category } from '../wix/storefront/types';
+
+export const prerender = false;
+
+function translated(val: unknown): string {
+  if (typeof val === 'string') return val;
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    if (typeof obj.translated === 'string' && obj.translated) return obj.translated;
+    if (typeof obj.original === 'string' && obj.original) return obj.original;
+  }
+  return '';
+}
+
+function moneyField(price: Raw | undefined, currency: string): string {
+  if (!price) return '';
+  if (typeof price.formattedAmount === 'string' && price.formattedAmount) {
+    return price.formattedAmount;
+  }
+  return formatMoney(price, currency);
+}
+
+function parseDesignColors(code: string | null): string[] {
+  if (!code || !code.toUpperCase().startsWith('KIX-')) return [];
+  return code
+    .slice(4)
+    .split('-')
+    .filter((part) => /^[0-9a-f]{6}$/i.test(part))
+    .slice(0, 5)
+    .map((hex) => `#${hex.toUpperCase()}`);
+}
+
+async function resolveOrder(url: URL): Promise<Raw | null> {
+  const orderId = url.searchParams.get('orderId')?.trim();
+  const checkoutId = url.searchParams.get('checkoutId')?.trim();
+
+  if (orderId) {
+    try {
+      const elevatedGet = auth.elevate(orders.getOrder);
+      const order = await elevatedGet(orderId);
+      if (order && (order as Raw)._id) return order as Raw;
+    } catch {
+      // Fall through to other lookup paths
+    }
+  }
+
+  if (checkoutId) {
+    try {
+      const elevatedSearch = auth.elevate(orders.searchOrders);
+      const res = await elevatedSearch({
+        filter: { checkoutId: { $eq: checkoutId } },
+        cursorPaging: { limit: 1 },
+      });
+      const first = (res?.orders ?? [])[0] as Raw | undefined;
+      if (first?._id) return first;
+    } catch {
+      // Fall through
+    }
+  }
+
+  try {
+    const currentRes = await members.getCurrentMember();
+    const id = memberId(currentRes.member as Raw | undefined);
+    if (id) {
+      const elevatedSearch = auth.elevate(orders.searchOrders);
+      const res = await elevatedSearch({
+        filter: { 'buyerInfo.memberId': { $eq: id } },
+        sort: [{ fieldName: '_createdDate', order: 'DESC' }],
+        cursorPaging: { limit: 1 },
+      });
+      const latest = (res?.orders ?? [])[0] as Raw | undefined;
+      if (latest?._id) return latest;
+    }
+  } catch {
+    // Guest visitor with no orderId/checkoutId
+  }
+
+  return null;
+}
+
+let categories: Category[] = [];
+let rawOrder: Raw | null = null;
+
+try {
+  const [cats, foundOrder] = await Promise.all([
+    fetchCategories(),
+    resolveOrder(Astro.url),
+  ]);
+  categories = cats;
+  rawOrder = foundOrder;
+} catch {
+  // Keep page resilient
+}
+
+let thankYouOrder: ThankYouOrder | null = null;
+
+if (rawOrder) {
+  const currency = typeof rawOrder.currency === 'string' ? rawOrder.currency : 'USD';
+  const ps = (rawOrder.priceSummary ?? {}) as Raw;
+  const rawLines = (rawOrder.lineItems ?? []) as Raw[];
+
+  const productIds = [
+    ...new Set(
+      rawLines
+        .map((item) => item?.catalogReference?.catalogItemId)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  ];
+
+  const productMetaById = new Map<string, { imageUrl: string; slug: string }>();
+  if (productIds.length > 0) {
+    try {
+      const res = await productsV3.queryProducts().in('_id', productIds).find();
+      for (const p of (res.items ?? []) as Raw[]) {
+        const pid = String(p._id ?? p.id ?? '');
+        if (!pid) continue;
+        productMetaById.set(pid, {
+          imageUrl: imgSrc(p.media?.main, 240, 240),
+          slug: typeof p.slug === 'string' ? p.slug : '',
+        });
+      }
+    } catch {
+      // Images/slugs are optional enhancements
+    }
+  }
+
+  const lines = rawLines.map((item, idx) => {
+    const pid = String(item?.catalogReference?.catalogItemId ?? '');
+    const meta = pid ? productMetaById.get(pid) : undefined;
+    const rawImage = item?.image ? imgSrc(item.image, 240, 240) : '';
+    const imageUrl = rawImage || meta?.imageUrl || '';
+    const slug = meta?.slug || '';
+
+    let colorLabel = '';
+    let sizeLabel = '';
+    const otherDetails: string[] = [];
+    let designCode: string | null = null;
+
+    for (const d of (item?.descriptionLines ?? []) as Raw[]) {
+      const label = translated(d?.name).trim();
+      const value = (translated(d?.plainText) || translated(d?.colorInfo)).trim();
+      if (/^design\s*code$/i.test(label) && value) {
+        designCode = value;
+      } else if (/^color/i.test(label) && value) {
+        colorLabel = value;
+      } else if (/^size/i.test(label) && value) {
+        sizeLabel = value;
+      } else if (label && value) {
+        otherDetails.push(`${label}: ${value}`);
+      } else if (value || label) {
+        otherDetails.push(value || label);
+      }
+    }
+
+    const quantity = typeof item?.quantity === 'number' ? item.quantity : 1;
+    const totalPrice =
+      moneyField(item?.totalPriceAfterTax ?? item?.price, currency) ||
+      formatMoney({ amount: '0' }, currency);
+
+    return {
+      id: String(item?._id ?? item?.id ?? idx),
+      productName: translated(item?.productName) || 'Kix Sneaker',
+      slug,
+      imageUrl,
+      colorLabel,
+      sizeLabel,
+      otherDetails,
+      quantity,
+      totalPrice,
+      designCode,
+      designColors: parseDesignColors(designCode),
+    };
+  });
+
+  const discountNum = Number(ps?.discount?.amount ?? 0);
+  const taxNum = Number(ps?.tax?.amount ?? 0);
+
+  thankYouOrder = {
+    id: String(rawOrder._id ?? rawOrder.id ?? ''),
+    number: String(rawOrder.number ?? ''),
+    paymentStatus: String(rawOrder.paymentStatus ?? ''),
+    status: String(rawOrder.status ?? ''),
+    itemCount: lines.reduce((sum, l) => sum + l.quantity, 0),
+    subtotal: moneyField(ps?.subtotal, currency) || moneyField(ps?.total, currency),
+    shipping: moneyField(ps?.shipping, currency) || formatMoney({ amount: '0' }, currency),
+    discount: Number.isFinite(discountNum) && discountNum > 0 ? moneyField(ps?.discount, currency) : '',
+    tax: Number.isFinite(taxNum) && taxNum > 0 ? moneyField(ps?.tax, currency) : '',
+    total: moneyField(ps?.total, currency),
+    lines,
+  };
+}
+
+const navHrefs = buildNavHrefs(categories);
+---
+
+<Layout
+	title="Thank You — Kix"
+	description="Thank you for your Kix order."
+>
+	<ThankYouView client:load order={thankYouOrder} navHrefs={navHrefs} />
+</Layout>

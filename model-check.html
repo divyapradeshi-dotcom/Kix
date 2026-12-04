@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kix model check</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #f3efe7; font-family: system-ui, sans-serif; }
+      #wrap { display: flex; flex-direction: column; height: 100%; }
+      #status { padding: 10px 14px; font-size: 14px; color: #151515; z-index: 1; }
+      #status.bad { color: #8e1b24; font-weight: 600; }
+      #status.ok { color: #1b5e20; font-weight: 600; }
+      #stage { flex: 1; min-height: 0; position: relative; }
+      canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <div id="status">Loading model…</div>
+      <div id="stage"></div>
+    </div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+      import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+      const MODEL_URL = "https://static.wixstatic.com/3d/8d8128_be2dd4784b564b25bde323c80a59a076.glb";
+      window.__modelStatus = "loading";
+      const status = document.getElementById("status");
+      const stage = document.getElementById("stage");
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(stage.clientWidth, stage.clientHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      stage.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xe9e4d9);
+      const camera = new THREE.PerspectiveCamera(35, stage.clientWidth / stage.clientHeight, 0.01, 100);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8d8d, 2.2));
+      const key = new THREE.DirectionalLight(0xffffff, 2.4);
+      key.position.set(3, 5, 4);
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xffffff, 1.1);
+      fill.position.set(-3, 2, -2);
+      scene.add(fill);
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(50, 64),
+        new THREE.ShadowMaterial({ opacity: 0.18 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      scene.add(ground);
+
+      let model = null;
+      const loader = new GLTFLoader();
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      loader.load(
+        MODEL_URL,
+        (gltf) => {
+          model = gltf.scene;
+          scene.add(model);
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.sub(center);
+          model.rotation.y = Math.PI;
+          const maxDim = Math.max(size.x, size.y, size.z);
+          const dist = maxDim / (2 * Math.tan((camera.fov * Math.PI) / 360)) * 1.35;
+          camera.position.set(dist * 0.55, size.y * 0.32, dist);
+          controls.target.set(0, 0, 0);
+          controls.update();
+          let meshes = 0;
+          model.traverse((o) => { if (o.isMesh) meshes++; });
+          window.__meshCount = meshes;
+          window.__modelBox = { x: size.x, y: size.y, z: size.z };
+          window.__modelStatus = "loaded";
+          status.textContent = "Model loaded: " + meshes + " meshes, " + size.x.toFixed(2) + " × " + size.y.toFixed(2) + " × " + size.z.toFixed(2) + " units";
+          status.className = "ok";
+        },
+        (xhr) => {
+          if (xhr.total) status.textContent = "Loading model… " + Math.round((xhr.loaded / xhr.total) * 100) + "%";
+        },
+        (err) => {
+          window.__modelStatus = "error: " + (err?.message || err);
+          status.textContent = "Model failed: " + (err?.message || err);
+          status.className = "bad";
+        }
+      );
+
+      addEventListener("resize", () => {
+        camera.aspect = stage.clientWidth / stage.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
+      });
+
+      let frames = 0;
+      function tick() {
+        requestAnimationFrame(tick);
+        controls.update();
+        renderer.render(scene, camera);
+        window.__frames = ++frames;
+      }
+      tick();
+    </script>
+  </body>
+</html>

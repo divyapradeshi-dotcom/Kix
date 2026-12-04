@@ -1,0 +1,206 @@
+[
+  {
+    "id": "74e558bf-e0b5-4b24-b901-7e1ce8e28545",
+    "name": "Kix Circuit Trainer",
+    "slug": "kix-circuit-trainer",
+    "colors": [
+      {
+        "choiceId": "c5863ebb-e2a9-40ec-a055-9ed59f3dbdc0",
+        "name": "Cloud White",
+        "hex": "#F4F4F1"
+      },
+      {
+        "choiceId": "4e3c8d5a-b4e3-4a66-992f-cca7aa8fe42a",
+        "name": "Coral Glow",
+        "hex": "#F08A7E"
+      }
+    ]
+  },
+  {
+    "id": "342a9f52-7062-4fe5-956f-bf4c141772de",
+    "name": "Kix Court 1 Retro",
+    "slug": "kix-court-1-retro",
+    "colors": [
+      {
+        "choiceId": "c38a28d8-245a-4cd5-8e17-f77442348b8b",
+        "name": "Team Red / White",
+        "hex": "#B3202A"
+      },
+      {
+        "choiceId": "2b7a68cd-b6fe-4ee7-b153-8565db81acda",
+        "name": "Black / Sail",
+        "hex": "#1F1F1F"
+      }
+    ]
+  },
+  {
+    "id": "e426c99e-19a0-4995-a728-1987cd26e501",
+    "name": "Kix Drill TR",
+    "slug": "kix-drill-tr",
+    "colors": [
+      {
+        "choiceId": "00cb3592-9bcd-44d9-b9b7-9166fabaf176",
+        "name": "Black / Blaze",
+        "hex": "#1C1C1C"
+      },
+      {
+        "choiceId": "156d5162-a4d2-4ca4-b694-8cd7c2b25486",
+        "name": "Stone",
+        "hex": "#BDB6A8"
+      }
+    ]
+  },
+  {
+    "id": "2b9fc1b7-d052-459e-8287-581345cbb41f",
+    "name": "Kix Meridian Premium",
+    "slug": "kix-meridian-premium",
+    "colors": [
+      {
+        "choiceId": "c01d9f8f-2f33-4425-a671-e2d53f99a42b",
+        "name": "Sail / Black",
+        "hex": "#EDE6D6"
+      },
+      {
+        "choiceId": "083c7db5-66b1-416b-bd66-0bb5148b5af0",
+        "name": "White / Sage",
+        "hex": "#A9C2A4"
+      }
+    ]
+  },
+  {
+    "id": "07115d59-820a-492f-b4d1-58e9f898962e",
+    "name": "Kix Mini Court",
+    "slug": "kix-mini-court",
+    "colors": [
+      {
+        "choiceId": "1f49cd22-8e31-4b41-8fa8-fcb0266a23cc",
+        "name": "Royal Purple",
+        "hex": "#5E35B1"
+      },
+      {
+        "choiceId": "d716dbe8-1dfb-4896-8cc4-80e2151302eb",
+        "name": "Sky Blue",
+        "hex": "#8EC5E8"
+      }
+    ]
+  },
+  {
+    "id": "8766b97a-04f4-4eb7-b45f-bf5955e9df58",
+    "name": "Kix Nightshift High",
+    "slug": "kix-nightshift-high",
+    "colors": [
+      {
+        "choiceId": "9de6c950-d104-4197-ac12-9362a143dc7c",
+        "name": "Black / White",
+        "hex": "#151515"
+      },
+      {
+        "choiceId": "0eb89630-d67e-47eb-a937-f408d2f4df95",
+        "name": "Black / Crimson",
+        "hex": "#8E1B24"
+      }
+    ]
+  },
+  {
+    "id": "42378910-b03e-4cd1-a433-79c3a595ad74",
+    "name": "Kix Orbit High",
+    "slug": "kix-orbit-high",
+    "colors": [
+      {
+        "choiceId": "5a68f744-ce4e-4802-b31c-3bd89b10e38f",
+        "name": "Grape / Teal",
+        "hex": "#5B2A86"
+      },
+      {
+        "choiceId": "a00fcb63-d318-46b4-9303-3acfbaeaa8c0",
+        "name": "Petal Pink",
+        "hex": "#F2B5C4"
+      }
+    ]
+  },
+  {
+    "id": "f794e9b9-817a-4b89-a4e9-41f79c50a2e1",
+    "name": "Kix Pacer 2",
+    "slug": "kix-pacer-2",
+    "colors": [
+      {
+        "choiceId": "68486f08-c66d-436e-a1b2-c0a4c4b820e8",
+        "name": "Graphite / Volt",
+        "hex": "#3A3D42"
+      },
+      {
+        "choiceId": "13632428-4525-4806-9096-86258f51a618",
+        "name": "Ocean Blue",
+        "hex": "#2B6CB0"
+      }
+    ]
+  },
+  {
+    "id": "5d83e78e-8540-4b48-82ae-92bfdc480034",
+    "name": "Kix Sandlot Suede",
+    "slug": "kix-sandlot-suede",
+    "colors": [
+      {
+        "choiceId": "ac68bedb-5aeb-4f03-8405-8e5b534abae4",
+        "name": "Wheat",
+        "hex": "#C8955A"
+      },
+      {
+        "choiceId": "c8507ba2-fd51-4e5a-957c-2eb36c323322",
+        "name": "Mocha",
+        "hex": "#6E4B34"
+      }
+    ]
+  },
+  {
+    "id": "26a1a5c9-5b88-41c2-967e-9daa9e4fc78b",
+    "name": "Kix Strap High LX",
+    "slug": "kix-strap-high-lx",
+    "colors": [
+      {
+        "choiceId": "6a30bbb8-460d-40a2-9379-9c8d7119469d",
+        "name": "Berry / Pink Foam",
+        "hex": "#A3194F"
+      },
+      {
+        "choiceId": "acb22739-b618-46eb-8c90-ff383f608ff5",
+        "name": "Burgundy / Sail",
+        "hex": "#6B1F2E"
+      }
+    ]
+  },
+  {
+    "id": "f357caee-da5d-4118-b7dc-8b19383af5b8",
+    "name": "Kix Summit High",
+    "slug": "kix-summit-high",
+    "colors": [
+      {
+        "choiceId": "a749f8ac-f23c-4b3a-886a-437cc9c8fba9",
+        "name": "Forest / Gum",
+        "hex": "#2F4A3A"
+      },
+      {
+        "choiceId": "2a23a578-01e5-4f54-9208-d46ca072564c",
+        "name": "Navy / Gum",
+        "hex": "#1F2A44"
+      }
+    ]
+  },
+  {
+    "id": "d552ec69-ee99-4fea-bbbb-a7028952c8a3",
+    "name": "Kix Tempo Run",
+    "slug": "kix-tempo-run",
+    "colors": [
+      {
+        "choiceId": "237387fb-44e5-4ba3-a7fa-04e1ea9ff090",
+        "name": "Silver / Sky",
+        "hex": "#C5CAD1"
+      },
+      {
+        "choiceId": "f3680862-aed9-40ca-aeac-0a667898bc6a",
+        "name": "Lavender Mist",
+        "hex": "#C9BBE8"
+      }
+    ]
+  }
+]

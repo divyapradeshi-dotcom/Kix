@@ -1,11 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Info, LogOut, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, LogOut, Package, Palette, Trash2, X } from 'lucide-react';
 import { HOME_FOOTER_COLUMNS, INITIAL_HOME_CART, NAV_ITEMS } from '../../data/mock';
 import { track } from '../../scripts/analytics';
+import { useCart } from '../../hooks/storefront/useCart';
 import { useMember } from '../../hooks/members/useMember';
 import { consumePendingProfileName } from '../../wix/members/helpers';
-import type { Cart } from '../../wix/storefront/types';
+import {
+  deleteSavedDesign,
+  listMyDesigns,
+  type SavedDesign,
+} from '../../wix/storefront/saved-designs';
+import type { MemberOrderSummary } from '../../pages/api/members/orders';
 import { Button, CartPreviewDrawer, Input, SiteFooter, SiteHeader } from '../ui/react';
+import { buildCustomSwatchGradient } from '../product/customizer-utils';
 import type { AuthAlertState } from '../auth/AuthSplitLayout';
 
 interface ProfileErrors {
@@ -16,6 +23,17 @@ interface ProfileErrors {
 /** Simple Kix member account page with auth gate, profile details, editable name, and sign out. */
 export function AccountView() {
   const { member, loggedIn, loading, error: storeError, updateProfile, logout } = useMember();
+  const {
+    cart: liveCart,
+    busy: cartBusy,
+    error: cartError,
+    updateQuantity,
+    removeLine,
+    applyCoupon,
+    removeCoupon,
+    setNote,
+    checkout,
+  } = useCart();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -23,8 +41,14 @@ export function AccountView() {
   const [saving, setSaving] = useState(false);
   const [alert, setAlert] = useState<AuthAlertState | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cart] = useState<Cart>(INITIAL_HOME_CART);
+  const cart = liveCart ?? INITIAL_HOME_CART;
   const [toast, setToast] = useState<string | null>(null);
+  const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
+  const [designsLoading, setDesignsLoading] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [orders, setOrders] = useState<MemberOrderSummary[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
   const syncedPending = useRef(false);
   const toastTimer = useRef<number | null>(null);
@@ -62,6 +86,74 @@ export function AccountView() {
       })
       .finally(() => setSaving(false));
   }, [loading, loggedIn]);
+
+  useEffect(() => {
+    if (!loggedIn || !member?.id) {
+      setSavedDesigns([]);
+      return;
+    }
+    let cancelled = false;
+    setDesignsLoading(true);
+    void listMyDesigns(member.id)
+      .then((items) => {
+        if (!cancelled) setSavedDesigns(items);
+      })
+      .catch(() => {
+        /* non-blocking */
+      })
+      .finally(() => {
+        if (!cancelled) setDesignsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loggedIn, member?.id]);
+
+  useEffect(() => {
+    if (!loggedIn || !member?.id) {
+      setOrders([]);
+      setOrdersError(null);
+      return;
+    }
+    let cancelled = false;
+    setOrdersLoading(true);
+    setOrdersError(null);
+    void fetch('/api/members/orders')
+      .then(async (res) => {
+        const data = (await res.json()) as { orders?: MemberOrderSummary[]; error?: string };
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not load your orders.');
+        }
+        if (!cancelled) {
+          setOrders(Array.isArray(data.orders) ? data.orders : []);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setOrdersError(err instanceof Error ? err.message : 'Could not load your orders.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setOrdersLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loggedIn, member?.id]);
+
+  async function handleDeleteDesign(designId: string) {
+    if (deletingId) return;
+    setDeletingId(designId);
+    try {
+      await deleteSavedDesign(designId);
+      setSavedDesigns((prev) => prev.filter((item) => item.id !== designId));
+      notify('Saved design removed');
+    } catch {
+      notify('Could not remove saved design');
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   function notify(message: string) {
     setToast(message);
@@ -293,6 +385,149 @@ export function AccountView() {
                   </div>
                 </form>
               )}
+
+              <div className="account-designs-section">
+                <div className="account-designs-head">
+                  <h3 className="account-section-title">Order history</h3>
+                  <a href="/shop" className="account-designs-browse">
+                    Shop sneakers
+                  </a>
+                </div>
+
+                {ordersLoading ? (
+                  <p className="auth-status-copy">Loading your orders…</p>
+                ) : ordersError ? (
+                  <p className="kix-field-error" role="alert">
+                    {ordersError}
+                  </p>
+                ) : orders.length === 0 ? (
+                  <div className="account-designs-empty">
+                    <Package size={20} strokeWidth={1.7} aria-hidden="true" />
+                    <p>
+                      No orders yet. Once you complete checkout, your orders and custom Design Codes will appear here.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="kix-orders-list">
+                    {orders.map((order) => {
+                      const dateLabel = order.createdDate
+                        ? new Date(order.createdDate).toLocaleDateString(undefined, {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        : '';
+                      const paid = order.paymentStatus === 'PAID';
+                      const statusLabel = order.paymentStatus
+                        ? order.paymentStatus.replace(/_/g, ' ')
+                        : order.status.replace(/_/g, ' ');
+
+                      return (
+                        <article key={order.id} className="kix-order-card">
+                          <div className="kix-order-head">
+                            <div>
+                              <span className="kix-order-number">
+                                Order #{order.number || order.id.slice(0, 8)}
+                              </span>
+                              {dateLabel && <span className="kix-order-date"> · {dateLabel}</span>}
+                            </div>
+                            <div className="kix-order-badges">
+                              {statusLabel && (
+                                <span className={`kix-order-status ${paid ? 'is-paid' : ''}`.trim()}>
+                                  {statusLabel}
+                                </span>
+                              )}
+                              <span className="kix-order-total">{order.total}</span>
+                            </div>
+                          </div>
+
+                          <div className="kix-order-lines">
+                            {order.lines.map((line) => (
+                              <div key={line.id} className="kix-order-line">
+                                <div>
+                                  <strong>
+                                    {line.quantity} × {line.productName}
+                                  </strong>
+                                  {line.details.length > 0 && (
+                                    <p className="kix-order-line-meta">{line.details.join(' · ')}</p>
+                                  )}
+                                  {line.designCode && (
+                                    <p className="kix-cart-design-code">
+                                      <span className="kix-cart-design-badge">Custom</span>
+                                      <span>Design Code: {line.designCode}</span>
+                                    </p>
+                                  )}
+                                </div>
+                                <span>{line.totalPrice}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="account-designs-section">
+                <div className="account-designs-head">
+                  <h3 className="account-section-title">Saved 3D designs</h3>
+                  <a href="/shop" className="account-designs-browse">
+                    Browse sneakers
+                  </a>
+                </div>
+
+                {designsLoading ? (
+                  <p className="auth-status-copy">Loading your saved designs…</p>
+                ) : savedDesigns.length === 0 ? (
+                  <div className="account-designs-empty">
+                    <Palette size={20} strokeWidth={1.7} aria-hidden="true" />
+                    <p>
+                      No saved designs yet. Open any sneaker in 3D and click Customize to create your own colorway.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="account-designs-grid">
+                    {savedDesigns.map((design) => {
+                      const gradient = buildCustomSwatchGradient(design.zones);
+                      const openHref = `/products/${encodeURIComponent(design.productSlug)}?design=${encodeURIComponent(design.id)}`;
+                      return (
+                        <article key={design.id} className="account-design-card">
+                          <div className="account-design-top">
+                            <span
+                              className="account-design-swatch"
+                              style={{ background: gradient }}
+                              aria-hidden="true"
+                            />
+                            <div className="account-design-meta">
+                              <h4 className="account-design-name">{design.designName}</h4>
+                              <p className="account-design-product">{design.productName}</p>
+                              {design.baseColorName && (
+                                <p className="account-design-base">Base: {design.baseColorName}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="account-design-actions">
+                            <a href={openHref} className="kix-btn kix-btn--primary account-design-open">
+                              Open in 3D
+                            </a>
+                            <button
+                              type="button"
+                              className="account-design-delete"
+                              aria-label={`Delete ${design.designName}`}
+                              disabled={deletingId === design.id}
+                              onClick={() => void handleDeleteDesign(design.id)}
+                            >
+                              <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </>
           )}
         </section>
@@ -314,10 +549,21 @@ export function AccountView() {
       <CartPreviewDrawer
         open={cartOpen}
         cart={cart}
+        busy={cartBusy}
+        error={cartError}
         onClose={() => setCartOpen(false)}
-        onUpdateQty={() => {}}
-        onRemoveLine={() => {}}
-        onCheckout={() => notify('Add sneakers from the home page to check out')}
+        onUpdateQty={(lineItemId, qty) => {
+          void updateQuantity(lineItemId, qty);
+        }}
+        onRemoveLine={(lineItemId) => {
+          void removeLine(lineItemId);
+        }}
+        onApplyCoupon={applyCoupon}
+        onRemoveCoupon={removeCoupon}
+        onSetNote={setNote}
+        onCheckout={() => {
+          void checkout();
+        }}
       />
 
       {toast && (

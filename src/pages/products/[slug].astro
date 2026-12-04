@@ -1,0 +1,139 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ProductView } from '../../components/product/ProductView';
+import {
+	eyebrowFor,
+	extraDetails,
+	featureItems,
+	infoText,
+	pickRelated,
+	sizeRange,
+	splitDescription,
+	stripHtml,
+} from '../../components/product/product-content';
+import { buildNavHrefs } from '../../data/nav';
+import {
+	fetchCategories,
+	fetchProductBySlug,
+	fetchProductsByCategory,
+} from '../../wix/storefront/catalog';
+import { fetchProductModel, type ProductModelData } from '../../wix/storefront/product-model';
+import type { ProductSummary } from '../../wix/storefront/types';
+
+const slug = Astro.params.slug ?? '';
+
+const [productResult, categoryResult] = await Promise.allSettled([
+	fetchProductBySlug(slug),
+	fetchCategories(),
+]);
+
+const product = productResult.status === 'fulfilled' ? productResult.value : null;
+const categories = categoryResult.status === 'fulfilled' ? categoryResult.value : [];
+const navHrefs = buildNavHrefs(categories);
+
+let related: ProductSummary[] = [];
+let relatedViewAllHref = '/shop';
+let productModel: ProductModelData | null = null;
+
+if (product) {
+	const sports = categories.find((category) => category.slug === 'sports') ?? null;
+	const sportChild =
+		categories.find(
+			(category) =>
+				category.parentId === sports?.id && product.categoryIds.includes(category.id),
+		) ?? null;
+	const gender =
+		categories.find(
+			(category) =>
+				['men', 'women', 'kids'].includes(category.slug) &&
+				product.categoryIds.includes(category.id),
+		) ?? null;
+
+	// Same sport first, then the same gender; one sports-wide read only when neither fits.
+	const requests: Promise<ProductSummary[]>[] = [];
+	if (sportChild) {
+		requests.push(fetchProductsByCategory(sportChild.id, { limit: 5 }).catch(() => []));
+	}
+	if (gender) {
+		requests.push(fetchProductsByCategory(gender.id, { limit: 5 }).catch(() => []));
+	}
+	if (!sportChild && !gender && sports) {
+		requests.push(fetchProductsByCategory(sports.id, { limit: 5 }).catch(() => []));
+	}
+
+	const [lists, modelData] = await Promise.all([
+		Promise.all(requests),
+		fetchProductModel(product.id),
+	]);
+	productModel = modelData;
+	related = pickRelated(lists, product.id, 4);
+	relatedViewAllHref = sportChild
+		? `/shop?category=${encodeURIComponent(sportChild.id)}`
+		: gender
+			? `/shop?category=${encodeURIComponent(gender.id)}`
+			: '/shop';
+} else {
+	if (productResult.status === 'rejected') {
+		console.error('[product] read failed:', slug, productResult.reason);
+	} else {
+		console.warn('[product] not found:', slug);
+	}
+	Astro.response.status = 404;
+}
+
+const description = product
+	? splitDescription(product.descriptionHtml).summaryHtml
+	: '';
+const plainDescription = stripHtml(description).slice(0, 158);
+const pageTitle = product ? `${product.name} — Kix` : 'Sneaker not found — Kix';
+const pageDescription = product
+	? plainDescription || 'Shop Kix sneakers and customize every pair in 3D.'
+	: 'This sneaker may have sold out or moved. Browse all Kix sneakers instead.';
+
+const content = product
+	? {
+			eyebrow: eyebrowFor(product, categories),
+			...splitDescription(product.descriptionHtml),
+			features: featureItems(product),
+			material: infoText(product, /material/i),
+			care: infoText(product, /care/i),
+			extraDetails: extraDetails(product),
+			sizeRange: sizeRange(product),
+		}
+	: null;
+---
+
+<Layout
+	title={pageTitle}
+	description={pageDescription}
+	image={product?.imageUrl}
+	type={product ? 'product' : 'website'}
+>
+	{product && content ? (
+		<ProductView
+			client:load
+			product={product}
+			eyebrow={content.eyebrow}
+			summaryHtml={content.summaryHtml}
+			aboutHtml={content.aboutHtml}
+			features={content.features}
+			material={content.material}
+			care={content.care}
+			extraDetails={content.extraDetails}
+			sizeRange={content.sizeRange}
+			related={related}
+			relatedViewAllHref={relatedViewAllHref}
+			navHrefs={navHrefs}
+			productModel={productModel}
+		/>
+	) : (
+		<main class="product-notfound">
+			<p class="kix-pdp-eyebrow">404</p>
+			<h1>This sneaker doesn't exist.</h1>
+			<p>It may have sold out or moved. Browse the full Kix line instead.</p>
+			<a class="kix-btn kix-btn--primary product-notfound-link" href="/shop">
+				See all sneakers
+			</a>
+		</main>
+	)}
+</Layout>

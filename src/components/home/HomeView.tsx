@@ -24,6 +24,7 @@ import {
   SiteFooter,
   SiteHeader,
 } from '../ui/react';
+import type { NavHrefs } from '../../data/nav';
 import { QuickAddModal } from './QuickAddModal';
 
 export interface HomeViewProps {
@@ -32,16 +33,9 @@ export interface HomeViewProps {
   popularProducts: ProductSummary[];
   heroSlides?: HomeBannerSlide[];
   promoSlides?: HomeBannerSlide[];
+  navHrefs: NavHrefs;
   catalogError?: boolean;
 }
-
-const NAV_ROUTE_MAP: Record<string, { href: string; categorySlug?: string }> = {
-  MEN: { href: '/category/men', categorySlug: 'men' },
-  WOMEN: { href: '/category/women', categorySlug: 'women' },
-  KIDS: { href: '/category/kids', categorySlug: 'kids' },
-  CUSTOMIZE: { href: '/shop', categorySlug: 'sports' },
-  MEMBERSHIP: { href: '/account' },
-};
 
 /** Complete Kix landing page wired to live Wix Stores data, Wix Cart V2, and PostHog analytics. */
 export function HomeView({
@@ -50,6 +44,7 @@ export function HomeView({
   popularProducts,
   heroSlides = HOME_HERO_SLIDES,
   promoSlides = HOME_PROMO_SLIDES,
+  navHrefs,
   catalogError = false,
 }: HomeViewProps) {
   const {
@@ -118,21 +113,28 @@ export function HomeView({
 
   function handleSelectNav(item: string) {
     setActiveNav(item);
-    const target = NAV_ROUTE_MAP[item];
-    if (!target) return;
-    if (target.categorySlug) {
+    if (item === 'MEN' || item === 'WOMEN' || item === 'KIDS') {
+      const href = item === 'MEN' ? navHrefs.MEN : item === 'WOMEN' ? navHrefs.WOMEN : navHrefs.KIDS;
       track(
         'category_clicked',
         {
-          category_id: target.categorySlug,
-          category_slug: target.categorySlug,
+          category_id: item.toLowerCase(),
+          category_slug: item.toLowerCase(),
           position: NAV_ITEMS.indexOf(item as (typeof NAV_ITEMS)[number]),
           source: 'header_nav',
         },
         { immediate: true },
       );
+      navigateTo(href);
+      return;
     }
-    navigateTo(target.href);
+    if (item === 'CUSTOMIZE') {
+      navigateTo('/shop');
+      return;
+    }
+    if (item === 'MEMBERSHIP') {
+      navigateTo('/account');
+    }
   }
 
   function handleHeroCta() {
@@ -179,7 +181,12 @@ export function HomeView({
     const dest =
       promoSlide.targetSlug === 'sports'
         ? '/shop'
-        : `/category/${encodeURIComponent(promoSlide.targetSlug)}`;
+        : (() => {
+            // No /category/[slug] page yet: open the same category on the Explore page, where
+            // the filter lives in the address and survives a reload or a shared link.
+            const category = categories.find((item) => item.slug === promoSlide.targetSlug);
+            return category ? `/shop?category=${encodeURIComponent(category.id)}` : '/shop';
+          })();
     navigateTo(dest);
   }
 
@@ -194,7 +201,7 @@ export function HomeView({
       },
       { immediate: true },
     );
-    navigateTo(`/category/${encodeURIComponent(category.slug)}`);
+    navigateTo(`/shop?category=${encodeURIComponent(category.id)}`);
   }
 
   function handleProductClick(
@@ -363,7 +370,7 @@ export function HomeView({
             <button
               type="button"
               className="home-view-all"
-              onClick={() => navigateTo('/category/new-arrivals')}
+              onClick={() => navigateTo(navHrefs.NEW_ARRIVALS)}
             >
               View All
             </button>
@@ -447,7 +454,7 @@ export function HomeView({
             <button
               type="button"
               className="home-view-all"
-              onClick={() => navigateTo('/category/popular')}
+              onClick={() => navigateTo(navHrefs.POPULAR)}
             >
               View All
             </button>
@@ -501,8 +508,16 @@ export function HomeView({
             navigateTo('/design-system');
             return;
           }
-          if (slug === 'men' || slug === 'women' || slug === 'kids') {
-            navigateTo(`/category/${slug}`);
+          if (slug === 'men') {
+            navigateTo(navHrefs.MEN);
+            return;
+          }
+          if (slug === 'women') {
+            navigateTo(navHrefs.WOMEN);
+            return;
+          }
+          if (slug === 'kids') {
+            navigateTo(navHrefs.KIDS);
             return;
           }
           if (slug === 'customize' || slug === 'sale') {

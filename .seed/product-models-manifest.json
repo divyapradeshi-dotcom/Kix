@@ -1,0 +1,97 @@
+{
+  "kix-circuit-trainer": {
+    "mediaId": "8d8128_be2dd4784b564b25bde323c80a59a076.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_be2dd4784b564b25bde323c80a59a076.glb",
+    "sizeInBytes": 1858404,
+    "productId": "74e558bf-e0b5-4b24-b901-7e1ce8e28545",
+    "uploadedAt": "2026-12-04T09:42:44.871Z"
+  },
+  "kix-court-1-retro": {
+    "mediaId": "8d8128_13c287c39b38433fa12ada7ac58e03b1.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_13c287c39b38433fa12ada7ac58e03b1.glb",
+    "sizeInBytes": 2278568,
+    "operationStatus": "READY",
+    "productId": "342a9f52-7062-4fe5-956f-bf4c141772de",
+    "uploadedAt": "2026-12-04T09:42:49.036Z"
+  },
+  "kix-drill-tr": {
+    "mediaId": "8d8128_190340d1092045d99ef9061c8163687e.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_190340d1092045d99ef9061c8163687e.glb",
+    "sizeInBytes": 3589180,
+    "operationStatus": "READY",
+    "productId": "e426c99e-19a0-4995-a728-1987cd26e501",
+    "uploadedAt": "2026-12-04T09:42:53.878Z"
+  },
+  "kix-meridian-premium": {
+    "mediaId": "8d8128_21ea170b230a4d359f8dc4a31fcc2950.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_21ea170b230a4d359f8dc4a31fcc2950.glb",
+    "sizeInBytes": 2339376,
+    "operationStatus": "READY",
+    "productId": "2b9fc1b7-d052-459e-8287-581345cbb41f",
+    "uploadedAt": "2026-12-04T09:42:57.117Z"
+  },
+  "kix-mini-court": {
+    "mediaId": "8d8128_4429bb854bca4eef9fc7dc81d05c874c.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_4429bb854bca4eef9fc7dc81d05c874c.glb",
+    "sizeInBytes": 1982148,
+    "operationStatus": "READY",
+    "productId": "07115d59-820a-492f-b4d1-58e9f898962e",
+    "uploadedAt": "2026-12-04T09:43:01.707Z"
+  },
+  "kix-nightshift-high": {
+    "mediaId": "8d8128_fadb3b9f9a494c03b46ec3e54fbda0ee.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_fadb3b9f9a494c03b46ec3e54fbda0ee.glb",
+    "sizeInBytes": 1991904,
+    "operationStatus": "READY",
+    "productId": "8766b97a-04f4-4eb7-b45f-bf5955e9df58",
+    "uploadedAt": "2026-12-04T09:43:05.687Z"
+  },
+  "kix-orbit-high": {
+    "mediaId": "8d8128_a0eb8a21d5cb432a9ea8f988282c6e18.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_a0eb8a21d5cb432a9ea8f988282c6e18.glb",
+    "sizeInBytes": 2036872,
+    "operationStatus": "READY",
+    "productId": "42378910-b03e-4cd1-a433-79c3a595ad74",
+    "uploadedAt": "2026-12-04T09:43:09.647Z"
+  },
+  "kix-pacer-2": {
+    "mediaId": "8d8128_a17238ed55ec43fd8f77274d868ad031.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_a17238ed55ec43fd8f77274d868ad031.glb",
+    "sizeInBytes": 4752176,
+    "operationStatus": "READY",
+    "productId": "f794e9b9-817a-4b89-a4e9-41f79c50a2e1",
+    "uploadedAt": "2026-12-04T09:43:14.672Z"
+  },
+  "kix-sandlot-suede": {
+    "mediaId": "8d8128_724df6f26e5c46f2a8b2de86fa040497.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_724df6f26e5c46f2a8b2de86fa040497.glb",
+    "sizeInBytes": 2319644,
+    "operationStatus": "READY",
+    "productId": "5d83e78e-8540-4b48-82ae-92bfdc480034",
+    "uploadedAt": "2026-12-04T09:43:17.861Z"
+  },
+  "kix-strap-high-lx": {
+    "mediaId": "8d8128_72a3e5992e0744ce8ed8d63c6bd06a4d.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_72a3e5992e0744ce8ed8d63c6bd06a4d.glb",
+    "sizeInBytes": 2011700,
+    "operationStatus": "READY",
+    "productId": "26a1a5c9-5b88-41c2-967e-9daa9e4fc78b",
+    "uploadedAt": "2026-12-04T09:43:22.339Z"
+  },
+  "kix-summit-high": {
+    "mediaId": "8d8128_5c1f601ee5974459b80f4d5e4ddd829b.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_5c1f601ee5974459b80f4d5e4ddd829b.glb",
+    "sizeInBytes": 3133948,
+    "operationStatus": "READY",
+    "productId": "f357caee-da5d-4118-b7dc-8b19383af5b8",
+    "uploadedAt": "2026-12-04T09:43:25.880Z"
+  },
+  "kix-tempo-run": {
+    "mediaId": "8d8128_03697c64435247afa2d6e726c81efed9.glb",
+    "url": "https://static.wixstatic.com/3d/8d8128_03697c64435247afa2d6e726c81efed9.glb",
+    "sizeInBytes": 2025980,
+    "operationStatus": "READY",
+    "productId": "d552ec69-ee99-4fea-bbbb-a7028952c8a3",
+    "uploadedAt": "2026-12-04T09:43:29.192Z"
+  }
+}

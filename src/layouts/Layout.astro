@@ -5,11 +5,15 @@ import '../styles/site.css';
 interface Props {
 	title?: string;
 	description?: string;
+	image?: string;
+	type?: string;
 }
 
 const {
 	title = 'Kix — Custom 3D Sneakers',
 	description = 'Browse Kix sneakers, explore seasonal drops, and customize every shoe in 3D.',
+	image,
+	type = 'website',
 } = Astro.props;
 ---
 
@@ -19,6 +23,10 @@ const {
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content={type} />
+		{image && <meta property="og:image" content={image} />}
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>

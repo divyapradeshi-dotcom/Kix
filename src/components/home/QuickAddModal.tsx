@@ -8,7 +8,7 @@ import { Button, ColorDot, Input, SizeChip } from '../ui/react';
 
 export interface QuickAddModalProps {
   product: ProductSummary;
-  section: 'new_arrivals' | 'popular';
+  section: 'new_arrivals' | 'popular' | 'shop' | 'related';
   onClose: () => void;
   onAdded?: (product: ProductSummary) => void;
 }
@@ -47,7 +47,12 @@ export function QuickAddModal({ product, section, onClose, onAdded }: QuickAddMo
       product_id: product.id,
       product_slug: product.slug,
       section,
-      source: 'home_quick_add_submit',
+      source:
+        section === 'shop'
+          ? 'shop_quick_add_submit'
+          : section === 'related'
+            ? 'related_quick_add_submit'
+            : 'home_quick_add_submit',
       variant_id: d.variant?.variantId,
     });
     onAdded?.(product);

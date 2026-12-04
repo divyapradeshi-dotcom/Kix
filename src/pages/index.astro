@@ -7,6 +7,7 @@ import {
 	type HomeBannerSlide,
 } from '../data/mock';
 import { fetchCategories, fetchProductsByCategory } from '../wix/storefront/catalog';
+import { buildNavHrefs } from '../data/nav';
 import type { Category, ProductSummary } from '../wix/storefront/types';
 
 const SPORT_ORDER = ['lifestyle', 'running', 'basketball', 'skate', 'training'];
@@ -18,13 +19,14 @@ const PROMO_FALLBACK_PRODUCT: Record<string, string> = {
 };
 
 let sportCategories: Category[] = [];
+let allCategories: Category[] = [];
 let newArrivals: ProductSummary[] = [];
 let popularProducts: ProductSummary[] = [];
 let sportsProducts: ProductSummary[] = [];
 let catalogError = false;
 
 try {
-	const allCategories = await fetchCategories();
+	allCategories = await fetchCategories();
 	const bySlug = new Map(allCategories.map((c) => [c.slug, c]));
 	const sportsCat = bySlug.get('sports');
 	const newArrivalsCat = bySlug.get('new-arrivals');
@@ -58,6 +60,7 @@ try {
 
 const productBySlug = new Map(sportsProducts.map((p) => [p.slug, p]));
 const categoryBySlug = new Map(sportCategories.map((c) => [c.slug, c]));
+const navHrefs = buildNavHrefs(allCategories);
 
 const heroSlides: HomeBannerSlide[] = HOME_HERO_SLIDES.map((slide) => {
 	const product = productBySlug.get(slide.targetSlug);
@@ -90,6 +93,7 @@ const promoSlides: HomeBannerSlide[] = HOME_PROMO_SLIDES.map((slide) => {
 		popularProducts={popularProducts}
 		heroSlides={heroSlides}
 		promoSlides={promoSlides}
+		navHrefs={navHrefs}
 		catalogError={catalogError}
 	/>
 </Layout>

@@ -41,10 +41,34 @@ export interface AnalyticsEventMap {
   member_sign_out_requested: {
     location: "header" | "account" | "auth";
   };
+  product_viewed: {
+    product_id: string;
+    product_slug: string;
+    price_label?: string;
+    is_on_sale?: boolean;
+  };
+  "3d_view_opened": {
+    product_id: string;
+    product_slug: string;
+    source: "pill" | "thumbnail";
+  };
+  customizer_opened: {
+    product_id: string;
+    product_slug: string;
+  };
+  custom_design_saved: {
+    product_id: string;
+    product_slug: string;
+  };
+  custom_design_opened: {
+    product_id: string;
+    product_slug: string;
+    source: "account" | "product_panel";
+  };
   product_clicked: {
     product_id: string;
     product_slug: string;
-    section: "new_arrivals" | "popular" | "hero";
+    section: "new_arrivals" | "popular" | "hero" | "shop" | "related";
     position: number;
     price_label?: string;
     is_on_sale?: boolean;
@@ -60,14 +84,28 @@ export interface AnalyticsEventMap {
     category_id: string;
     category_slug: string;
     position: number;
-    source: "home_grid" | "header_nav" | "promo";
+    source: "home_grid" | "header_nav" | "promo" | "shop_rail";
   };
   add_to_cart_clicked: {
     product_id: string;
     product_slug: string;
-    section: "new_arrivals" | "popular";
-    source: "home_quick_add_open" | "home_quick_add_submit";
+    section: "new_arrivals" | "popular" | "shop" | "product" | "related";
+    source:
+      | "home_quick_add_open"
+      | "home_quick_add_submit"
+      | "shop_quick_add_open"
+      | "shop_quick_add_submit"
+      | "product_page_submit"
+      | "related_quick_add_open"
+      | "related_quick_add_submit";
     variant_id?: string;
+  };
+  checkout_started: {
+    item_count: number;
+    has_coupon: boolean;
+  };
+  thank_you_viewed: {
+    source: "hosted_checkout";
   };
 }
 
@@ -435,6 +473,33 @@ export function logAuthRejected(fields: {
     });
   } catch {
     /* ignore logging errors */
+  }
+}
+
+export type ThreeDErrorStage = "load" | "render" | "webgl";
+
+/** Report a 3D viewer exception to PostHog error tracking with sanitized non-PII context. */
+export function capture3dError(
+  error: unknown,
+  context: {
+    product_id: string;
+    product_slug: string;
+    stage: ThreeDErrorStage;
+  },
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (!initAnalytics()) return;
+    const err = error instanceof Error ? error : new Error(String(error ?? "Unknown 3D viewer error"));
+    const safeProps = sanitizeProperties({
+      feature: "3d_viewer",
+      product_id: context.product_id,
+      product_slug: context.product_slug,
+      stage: context.stage,
+    }) as Properties;
+    posthog.captureException(err, safeProps);
+  } catch {
+    /* error tracking failures must never block fallback to product photos */
   }
 }
 

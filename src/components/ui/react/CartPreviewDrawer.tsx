@@ -262,6 +262,13 @@ export function CartPreviewDrawer({
           >
             Checkout
           </Button>
+          <a
+            href="/cart"
+            className="kix-inline-link"
+            style={{ alignSelf: 'center', marginTop: '4px' }}
+          >
+            View full cart
+          </a>
         </div>
       </aside>
     </div>

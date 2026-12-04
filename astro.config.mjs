@@ -17,4 +17,16 @@ export default defineConfig({
   },
 
   output: "server",
+
+  vite: {
+    optimizeDeps: {
+      include: [
+        "three",
+        "@react-three/fiber",
+        "@react-three/drei",
+        "three/examples/jsm/loaders/GLTFLoader.js",
+        "three/examples/jsm/libs/meshopt_decoder.module.js",
+      ],
+    },
+  },
 });

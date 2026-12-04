@@ -233,6 +233,11 @@ export const HOME_TILE_BACKGROUNDS: Record<string, string> = {
   'kix-nightshift-high': 'var(--tile-mint)',
   'kix-orbit-high': 'var(--tile-lilac)',
   'kix-sandlot-suede': 'var(--tile-peach)',
+  'kix-circuit-trainer': 'var(--tile-lavender)',
+  'kix-drill-tr': 'var(--tile-peach)',
+  'kix-mini-court': 'var(--tile-lilac)',
+  'kix-pacer-2': 'var(--tile-pink)',
+  'kix-tempo-run': 'var(--tile-mint)',
 };
 
 export const HOME_BLEND_IDS = new Set<string>();

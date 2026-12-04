@@ -1,0 +1,857 @@
+[
+  {
+    "slug": "kix-circuit-trainer",
+    "name": "Kix Circuit Trainer",
+    "bytes": 1858404,
+    "zones": [
+      "sole",
+      "upper",
+      "laces",
+      "accent"
+    ],
+    "rotateY": 180,
+    "madeFromColor": "Cloud White",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "sole",
+        "label": "Midsole and outsole"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "upper",
+        "label": "Knit upper"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "laces",
+        "label": "Laces"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Heel pull tab"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "laces",
+        "label": "Lace loop"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "accent",
+        "label": "Heel stripe"
+      },
+      {
+        "mesh": "tripo_part_6",
+        "zone": "laces",
+        "label": "Lace loop"
+      },
+      {
+        "mesh": "tripo_part_7",
+        "zone": "laces",
+        "label": "Lace loop"
+      },
+      {
+        "mesh": "tripo_part_8",
+        "zone": "laces",
+        "label": "Lace loop"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Cloud White",
+        "zones": {
+          "accent": "#F4F4F1",
+          "laces": "#F4F4F1",
+          "sole": "#F4F4F1",
+          "upper": "#F4F4F1"
+        }
+      },
+      {
+        "color": "Coral Glow",
+        "zones": {
+          "accent": "#F08A7E",
+          "laces": "#F08A7E",
+          "sole": "#F08A7E",
+          "upper": "#F08A7E"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Cloud White",
+      "Coral Glow"
+    ],
+    "colorNames": [
+      "Cloud White",
+      "Coral Glow"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-court-1-retro",
+    "name": "Kix Court 1 Retro",
+    "bytes": 2278568,
+    "zones": [
+      "sole",
+      "upper",
+      "laces",
+      "accent"
+    ],
+    "rotateY": -135,
+    "madeFromColor": "Team Red / White",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "sole",
+        "label": "Midsole and outsole"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "upper",
+        "label": "Side panels and collar"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "laces",
+        "label": "Laces"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Heel overlay"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "upper",
+        "label": "Perforated toe box"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "accent",
+        "label": "Toe and eyestay overlay"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Team Red / White",
+        "zones": {
+          "accent": "#B3202A",
+          "laces": "#B3202A",
+          "sole": "#F4F4F2",
+          "upper": "#F4F4F2"
+        }
+      },
+      {
+        "color": "Black / Sail",
+        "zones": {
+          "accent": "#1F1F1F",
+          "laces": "#1F1F1F",
+          "sole": "#EDE6D6",
+          "upper": "#EDE6D6"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Team Red / White",
+      "Black / Sail"
+    ],
+    "colorNames": [
+      "Team Red / White",
+      "Black / Sail"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-drill-tr",
+    "name": "Kix Drill TR",
+    "bytes": 3589180,
+    "zones": [
+      "upper",
+      "sole",
+      "accent"
+    ],
+    "rotateY": 0,
+    "madeFromColor": "Stone",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Upper, cage and laces"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "sole",
+        "label": "Outsole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Midsole"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Tongue top"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Black / Blaze",
+        "zones": {
+          "accent": "#F2561D",
+          "sole": "#1C1C1C",
+          "upper": "#1C1C1C"
+        }
+      },
+      {
+        "color": "Stone",
+        "zones": {
+          "accent": "#A39A8B",
+          "sole": "#8C8476",
+          "upper": "#A39A8B"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Black / Blaze",
+      "Stone"
+    ],
+    "colorNames": [
+      "Black / Blaze",
+      "Stone"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-meridian-premium",
+    "name": "Kix Meridian Premium",
+    "bytes": 2339376,
+    "zones": [
+      "sole",
+      "laces",
+      "upper",
+      "accent"
+    ],
+    "rotateY": 180,
+    "madeFromColor": "White / Sage",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "sole",
+        "label": "Cupsole"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "laces",
+        "label": "Laces and eyestay"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "upper",
+        "label": "Quarter panel"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Heel tab and collar"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "upper",
+        "label": "Heel panel"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "upper",
+        "label": "Side panel"
+      },
+      {
+        "mesh": "tripo_part_6",
+        "zone": "upper",
+        "label": "Toe cap"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Sail / Black",
+        "zones": {
+          "accent": "#1C1C1C",
+          "laces": "#EDE6D6",
+          "sole": "#EDE6D6",
+          "upper": "#EDE6D6"
+        }
+      },
+      {
+        "color": "White / Sage",
+        "zones": {
+          "accent": "#A9C2A4",
+          "laces": "#F5F5F2",
+          "sole": "#F5F5F2",
+          "upper": "#F5F5F2"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Sail / Black",
+      "White / Sage"
+    ],
+    "colorNames": [
+      "Sail / Black",
+      "White / Sage"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-mini-court",
+    "name": "Kix Mini Court",
+    "bytes": 1982148,
+    "zones": [
+      "upper",
+      "sole",
+      "accent"
+    ],
+    "rotateY": -135,
+    "madeFromColor": "Sky Blue",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Upper"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "sole",
+        "label": "Sole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Lower strap"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Upper strap"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Royal Purple",
+        "zones": {
+          "accent": "#4330A0",
+          "sole": "#4330A0",
+          "upper": "#4330A0"
+        }
+      },
+      {
+        "color": "Sky Blue",
+        "zones": {
+          "accent": "#6DB3E3",
+          "sole": "#6DB3E3",
+          "upper": "#6DB3E3"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Royal Purple",
+      "Sky Blue"
+    ],
+    "colorNames": [
+      "Royal Purple",
+      "Sky Blue"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-nightshift-high",
+    "name": "Kix Nightshift High",
+    "bytes": 1991904,
+    "zones": [
+      "upper",
+      "sole"
+    ],
+    "rotateY": 180,
+    "madeFromColor": "Black / White",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Upper, collar and laces"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "sole",
+        "label": "Midsole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "sole",
+        "label": "Forefoot outsole"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "sole",
+        "label": "Heel outsole"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "sole",
+        "label": "Arch shank"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Black / White",
+        "zones": {
+          "sole": "#F4F4F2",
+          "upper": "#151515"
+        }
+      },
+      {
+        "color": "Black / Crimson",
+        "zones": {
+          "sole": "#1C1C1C",
+          "upper": "#151515"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Black / White",
+      "Black / Crimson"
+    ],
+    "colorNames": [
+      "Black / White",
+      "Black / Crimson"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-orbit-high",
+    "name": "Kix Orbit High",
+    "bytes": 2036872,
+    "zones": [
+      "sole",
+      "upper",
+      "accent"
+    ],
+    "rotateY": 180,
+    "madeFromColor": "Petal Pink",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "sole",
+        "label": "Cupsole"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "upper",
+        "label": "Upper"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Collar strap"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Ankle strap"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "accent",
+        "label": "Strap tab"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "accent",
+        "label": "Strap tab"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Grape / Teal",
+        "zones": {
+          "accent": "#5B2A86",
+          "sole": "#5B2A86",
+          "upper": "#5B2A86"
+        }
+      },
+      {
+        "color": "Petal Pink",
+        "zones": {
+          "accent": "#E9B8C2",
+          "sole": "#EEC9D0",
+          "upper": "#E9B8C2"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Grape / Teal",
+      "Petal Pink"
+    ],
+    "colorNames": [
+      "Grape / Teal",
+      "Petal Pink"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-pacer-2",
+    "name": "Kix Pacer 2",
+    "bytes": 4752176,
+    "zones": [
+      "upper",
+      "sole",
+      "accent"
+    ],
+    "rotateY": 0,
+    "madeFromColor": "Ocean Blue",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Mesh upper and laces"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "sole",
+        "label": "Outsole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Heel counter"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "sole",
+        "label": "Midsole"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "accent",
+        "label": "Pull tab"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Graphite / Volt",
+        "zones": {
+          "accent": "#4A4D52",
+          "sole": "#3A3D42",
+          "upper": "#4A4D52"
+        }
+      },
+      {
+        "color": "Ocean Blue",
+        "zones": {
+          "accent": "#4C8BA0",
+          "sole": "#4C8BA0",
+          "upper": "#4C8BA0"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Graphite / Volt",
+      "Ocean Blue"
+    ],
+    "colorNames": [
+      "Graphite / Volt",
+      "Ocean Blue"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-sandlot-suede",
+    "name": "Kix Sandlot Suede",
+    "bytes": 2319644,
+    "zones": [
+      "sole",
+      "upper",
+      "accent"
+    ],
+    "rotateY": 0,
+    "madeFromColor": "Wheat",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "sole",
+        "label": "Cupsole"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "upper",
+        "label": "Suede upper and laces"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Heel panel"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Collar"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "accent",
+        "label": "Heel collar"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "accent",
+        "label": "Collar lining"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Wheat",
+        "zones": {
+          "accent": "#C99242",
+          "sole": "#B57A3F",
+          "upper": "#C99242"
+        }
+      },
+      {
+        "color": "Mocha",
+        "zones": {
+          "accent": "#7A5238",
+          "sole": "#6E4B34",
+          "upper": "#7A5238"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Wheat",
+      "Mocha"
+    ],
+    "colorNames": [
+      "Wheat",
+      "Mocha"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-strap-high-lx",
+    "name": "Kix Strap High LX",
+    "bytes": 2011700,
+    "zones": [
+      "upper",
+      "sole",
+      "accent"
+    ],
+    "rotateY": 0,
+    "madeFromColor": "Berry / Pink Foam",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Upper"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "sole",
+        "label": "Vulcanized sole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Lower strap"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Top strap"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "upper",
+        "label": "Collar pad"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "accent",
+        "label": "Middle strap"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Berry / Pink Foam",
+        "zones": {
+          "accent": "#A3194F",
+          "sole": "#EC5FA0",
+          "upper": "#A3194F"
+        }
+      },
+      {
+        "color": "Burgundy / Sail",
+        "zones": {
+          "accent": "#EDE6D6",
+          "sole": "#EDE6D6",
+          "upper": "#6B1F2E"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Berry / Pink Foam",
+      "Burgundy / Sail"
+    ],
+    "colorNames": [
+      "Berry / Pink Foam",
+      "Burgundy / Sail"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-summit-high",
+    "name": "Kix Summit High",
+    "bytes": 3133948,
+    "zones": [
+      "upper",
+      "sole",
+      "accent"
+    ],
+    "rotateY": 180,
+    "madeFromColor": "Forest / Gum",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Suede upper"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "sole",
+        "label": "Gum sole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "accent",
+        "label": "Strap and collar"
+      },
+      {
+        "mesh": "tripo_part_3",
+        "zone": "accent",
+        "label": "Ankle strap"
+      },
+      {
+        "mesh": "tripo_part_4",
+        "zone": "accent",
+        "label": "Strap loop"
+      },
+      {
+        "mesh": "tripo_part_5",
+        "zone": "upper",
+        "label": "Collar lining"
+      },
+      {
+        "mesh": "tripo_part_6",
+        "zone": "accent",
+        "label": "Strap end"
+      },
+      {
+        "mesh": "tripo_part_7",
+        "zone": "accent",
+        "label": "Strap end"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Forest / Gum",
+        "zones": {
+          "accent": "#4F6B45",
+          "sole": "#B5652E",
+          "upper": "#4F6B45"
+        }
+      },
+      {
+        "color": "Navy / Gum",
+        "zones": {
+          "accent": "#262D52",
+          "sole": "#B5652E",
+          "upper": "#262D52"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Forest / Gum",
+      "Navy / Gum"
+    ],
+    "colorNames": [
+      "Forest / Gum",
+      "Navy / Gum"
+    ],
+    "presetsMatchColors": true
+  },
+  {
+    "slug": "kix-tempo-run",
+    "name": "Kix Tempo Run",
+    "bytes": 2025980,
+    "zones": [
+      "upper",
+      "accent",
+      "sole"
+    ],
+    "rotateY": 0,
+    "madeFromColor": "Silver / Sky",
+    "parts": [
+      {
+        "mesh": "tripo_part_0",
+        "zone": "upper",
+        "label": "Mesh upper and laces"
+      },
+      {
+        "mesh": "tripo_part_1",
+        "zone": "accent",
+        "label": "Outsole"
+      },
+      {
+        "mesh": "tripo_part_2",
+        "zone": "sole",
+        "label": "Midsole"
+      }
+    ],
+    "presets": [
+      {
+        "color": "Silver / Sky",
+        "zones": {
+          "accent": "#5AA9E0",
+          "sole": "#F2F3F5",
+          "upper": "#C5CAD1"
+        }
+      },
+      {
+        "color": "Lavender Mist",
+        "zones": {
+          "accent": "#B9A8DE",
+          "sole": "#CBBFE6",
+          "upper": "#C9BBE8"
+        }
+      }
+    ],
+    "partsMissing": [],
+    "presetNames": [
+      "Silver / Sky",
+      "Lavender Mist"
+    ],
+    "colorNames": [
+      "Silver / Sky",
+      "Lavender Mist"
+    ],
+    "presetsMatchColors": true
+  }
+]

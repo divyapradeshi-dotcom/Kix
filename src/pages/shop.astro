@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ShopView } from '../components/shop/ShopView';
+import { fetchCategories, fetchFacetData, searchCatalog } from '../wix/storefront/catalog';
+import { buildNavHrefs } from '../data/nav';
+import type { Category, Facet, PriceRange, ProductSummary } from '../wix/storefront/types';
+
+const SPORT_ORDER = ['lifestyle', 'running', 'basketball', 'skate', 'training'];
+
+let categories: Category[] = [];
+let allCategories: Category[] = [];
+let products: ProductSummary[] = [];
+let facets: Facet[] = [];
+let priceRange: PriceRange | null = null;
+let sportsId: string | null = null;
+let catalogError = false;
+
+try {
+	allCategories = await fetchCategories();
+	const sports = allCategories.find((category) => category.slug === 'sports') ?? null;
+	sportsId = sports?.id ?? null;
+	catalogError = allCategories.length === 0 || sports === null;
+
+	if (sports) {
+		categories = allCategories
+			.filter((category) => category.parentId === sports.id)
+			.sort((a, b) => {
+				const ia = SPORT_ORDER.indexOf(a.slug);
+				const ib = SPORT_ORDER.indexOf(b.slug);
+				if (ia !== -1 && ib !== -1) return ia - ib;
+				if (ia !== -1) return -1;
+				if (ib !== -1) return 1;
+				return a.index - b.index || a.name.localeCompare(b.name);
+			});
+
+		const [listing, facetData] = await Promise.all([
+			searchCatalog({ categoryId: sports.id, limit: 24 }),
+			fetchFacetData({ categoryId: sports.id }),
+		]);
+		products = listing.products;
+		facets = facetData.facets;
+		priceRange = facetData.priceRange;
+	}
+} catch {
+	catalogError = true;
+}
+
+const navHrefs = buildNavHrefs(allCategories);
+---
+
+<Layout
+	title="Kix — Explore Sneakers | Lifestyle, Running, Basketball, Skate & Training"
+	description="Browse every Kix sneaker: filter by category, price and color, search the collection, and find your next pair."
+>
+	<ShopView
+		client:load
+		categories={categories}
+		initialProducts={products}
+		initialFacets={facets}
+		initialPriceRange={priceRange}
+		sportsId={sportsId}
+		navHrefs={navHrefs}
+		catalogError={catalogError}
+	/>
+</Layout>

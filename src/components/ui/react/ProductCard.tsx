@@ -9,6 +9,8 @@ export type AnyProductCardItem = ProductCardDto | ProductSummary;
 
 export interface ProductCardProps<T extends AnyProductCardItem = AnyProductCardItem> {
   product: T;
+  /** `wide` is the PDP recommendation card: landscape photo, same content. */
+  variant?: 'grid' | 'wide';
   selected?: boolean;
   tileBg?: string;
   blendImage?: boolean;
@@ -27,6 +29,7 @@ function isLegacyProductDto(product: AnyProductCardItem): product is ProductCard
 /** Merchandising product card supporting both Design System DTOs and Wix storefront ProductSummary DTOs. */
 export function ProductCard<T extends AnyProductCardItem = AnyProductCardItem>({
   product,
+  variant = 'grid',
   selected = false,
   tileBg,
   blendImage = false,
@@ -60,7 +63,7 @@ export function ProductCard<T extends AnyProductCardItem = AnyProductCardItem>({
 
   return (
     <article
-      className={`kix-product-card ${selected ? 'is-selected' : ''}`.trim()}
+      className={`kix-product-card ${variant === 'wide' ? 'kix-product-card--wide' : ''} ${selected ? 'is-selected' : ''}`.trim()}
       onClick={() => onSelect?.(product)}
     >
       <div

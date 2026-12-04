@@ -9,6 +9,7 @@ export { CategoryPill } from './CategoryPill';
 export { ColorDot } from './ColorDot';
 export { SizeChip } from './SizeChip';
 export { ProductCard } from './ProductCard';
+export { RangeSlider } from './RangeSlider';
 export { ThumbnailTile } from './ThumbnailTile';
 export { SiteHeader } from './SiteHeader';
 export { CategoryCard } from './CategoryCard';

@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CartView } from '../components/cart/CartView';
+import { buildNavHrefs } from '../data/nav';
+import { fetchCategories, searchCatalog } from '../wix/storefront/catalog';
+import type { Category, ProductSummary } from '../wix/storefront/types';
+
+let categories: Category[] = [];
+let recommendations: ProductSummary[] = [];
+
+try {
+	const [cats, listing] = await Promise.all([
+		fetchCategories(),
+		searchCatalog({ limit: 4 }),
+	]);
+	categories = cats;
+	recommendations = listing.products.slice(0, 4);
+} catch {
+	// Keep cart usable even if recommendations fail to load on SSR
+}
+
+const navHrefs = buildNavHrefs(categories);
+---
+
+<Layout
+	title="Your Cart — Kix"
+	description="Review your Kix bag, apply promo codes, and continue to Wix checkout."
+>
+	<CartView
+		client:load
+		recommendations={recommendations}
+		navHrefs={navHrefs}
+	/>
+</Layout>
