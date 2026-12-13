@@ -1,11 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { AccountView } from '../components/account/AccountView';
+import { buildNavHrefs } from '../data/nav';
+import { fetchCategories } from '../wix/storefront/catalog';
+import type { Category } from '../wix/storefront/types';
+
+let categories: Category[] = [];
+try {
+	categories = await fetchCategories();
+} catch {
+	// Keep account page usable even if category nav lookup fails
+}
+const navHrefs = buildNavHrefs(categories);
 ---
 
 <Layout
 	title="My Account — Kix"
 	description="Manage your Kix member profile and account settings."
 >
-	<AccountView client:load />
+	<AccountView client:load navHrefs={navHrefs} />
 </Layout>

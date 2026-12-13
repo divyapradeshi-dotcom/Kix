@@ -26,6 +26,7 @@ export function toCurrentMember(raw: Raw, imgSrc: ImgSrc): CurrentMember {
   const nickname: string = raw.profile?.nickname ?? "";
   const firstName: string = raw.contact?.firstName ?? "";
   const lastName: string = raw.contact?.lastName ?? "";
+  const phone: string = Array.isArray(raw.contact?.phones) ? String(raw.contact.phones[0] ?? "") : "";
   const loginEmail: string = raw.loginEmail ?? "";
   const fullName = [firstName, lastName].filter(Boolean).join(" ");
   const created = raw._createdDate ?? raw.createdDate;
@@ -36,6 +37,7 @@ export function toCurrentMember(raw: Raw, imgSrc: ImgSrc): CurrentMember {
     firstName,
     lastName,
     nickname,
+    phone,
     photoUrl: imgSrc(raw.profile?.photo, 200, 200),
     contactId: raw.contactId ?? "",
     memberSince: created ? new Date(created).toISOString().slice(0, 10) : "",

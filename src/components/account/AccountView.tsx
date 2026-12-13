@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Info, LogOut, Package, Palette, Trash2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, LogOut, Package, Palette, Pencil, Trash2, X } from 'lucide-react';
 import { HOME_FOOTER_COLUMNS, INITIAL_HOME_CART, NAV_ITEMS } from '../../data/mock';
+import type { NavHrefs } from '../../data/nav';
 import { track } from '../../scripts/analytics';
 import { useCart } from '../../hooks/storefront/useCart';
 import { useMember } from '../../hooks/members/useMember';
@@ -18,10 +19,33 @@ import type { AuthAlertState } from '../auth/AuthSplitLayout';
 interface ProfileErrors {
   firstName?: string;
   lastName?: string;
+  nickname?: string;
+  phone?: string;
+  photoUrl?: string;
 }
 
-/** Simple Kix member account page with auth gate, profile details, editable name, and sign out. */
-export function AccountView() {
+export interface AccountViewProps {
+  navHrefs?: NavHrefs;
+}
+
+const DEFAULT_NAV_HREFS: NavHrefs = {
+  MEN: '/shop',
+  WOMEN: '/shop',
+  KIDS: '/shop',
+  NEW_ARRIVALS: '/shop',
+  POPULAR: '/shop',
+};
+
+function isValidHttpsUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** Kix member account page with auth gate, profile view/edit, order history, saved designs, and sign out. */
+export function AccountView({ navHrefs = DEFAULT_NAV_HREFS }: AccountViewProps) {
   const { member, loggedIn, loading, error: storeError, updateProfile, logout } = useMember();
   const {
     cart: liveCart,
@@ -35,8 +59,13 @@ export function AccountView() {
     checkout,
   } = useCart();
 
+  const [editing, setEditing] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [phone, setPhone] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saving, setSaving] = useState(false);
   const [alert, setAlert] = useState<AuthAlertState | null>(null);
@@ -63,7 +92,11 @@ export function AccountView() {
     if (!member) return;
     setFirstName(member.firstName);
     setLastName(member.lastName);
-  }, [member?.firstName, member?.lastName, member?.id]);
+    setNickname(member.nickname);
+    setPhone(member.phone);
+    setPhotoUrl(member.photoUrl);
+    setAvatarFailed(false);
+  }, [member?.firstName, member?.lastName, member?.nickname, member?.phone, member?.photoUrl, member?.id]);
 
   useEffect(() => {
     if (loading || !loggedIn || syncedPending.current) return;
@@ -161,15 +194,68 @@ export function AccountView() {
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }
 
+  function startEditing() {
+    if (!member) return;
+    setFirstName(member.firstName);
+    setLastName(member.lastName);
+    setNickname(member.nickname);
+    setPhone(member.phone);
+    setPhotoUrl(member.photoUrl);
+    setAvatarFailed(false);
+    setErrors({});
+    setAlert(null);
+    setEditing(true);
+  }
+
+  function handleCancelEdit() {
+    if (member) {
+      setFirstName(member.firstName);
+      setLastName(member.lastName);
+      setNickname(member.nickname);
+      setPhone(member.phone);
+      setPhotoUrl(member.photoUrl);
+    }
+    setAvatarFailed(false);
+    setErrors({});
+    setAlert(null);
+    setEditing(false);
+  }
+
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     if (saving) return;
 
     const trimmedFirst = firstName.trim();
     const trimmedLast = lastName.trim();
+    const trimmedNickname = nickname.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedPhoto = photoUrl.trim();
     const nextErrors: ProfileErrors = {};
-    if (!trimmedFirst) nextErrors.firstName = 'Enter your first name.';
-    if (!trimmedLast) nextErrors.lastName = 'Enter your last name.';
+
+    if (!trimmedFirst) {
+      nextErrors.firstName = 'Enter your first name.';
+    } else if (trimmedFirst.length > 80) {
+      nextErrors.firstName = 'First name must be 80 characters or fewer.';
+    }
+
+    if (!trimmedLast) {
+      nextErrors.lastName = 'Enter your last name.';
+    } else if (trimmedLast.length > 80) {
+      nextErrors.lastName = 'Last name must be 80 characters or fewer.';
+    }
+
+    if (trimmedNickname.length > 80) {
+      nextErrors.nickname = 'Display name must be 80 characters or fewer.';
+    }
+
+    if (trimmedPhone && !/^[+\d\s().-]{7,24}$/.test(trimmedPhone)) {
+      nextErrors.phone = 'Enter a valid phone number.';
+    }
+
+    if (trimmedPhoto && !isValidHttpsUrl(trimmedPhoto)) {
+      nextErrors.photoUrl = 'Enter a valid https:// image URL.';
+    }
+
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -181,10 +267,17 @@ export function AccountView() {
     setAlert(null);
 
     try {
-      const res = await updateProfile({ firstName: trimmedFirst, lastName: trimmedLast });
+      const res = await updateProfile({
+        firstName: trimmedFirst,
+        lastName: trimmedLast,
+        nickname: trimmedNickname,
+        phone: trimmedPhone,
+        photoUrl: trimmedPhoto,
+      });
       if (res.ok) {
         track('profile_name_updated', { source: 'account_form' });
-        setAlert({ tone: 'success', message: 'Your profile name has been updated.' });
+        setEditing(false);
+        setAlert({ tone: 'success', message: 'Your profile has been updated.' });
         notify('Profile saved');
         return;
       }
@@ -203,6 +296,9 @@ export function AccountView() {
   }
 
   const initial = (member?.displayName ?? 'M').trim().slice(0, 1).toUpperCase() || 'M';
+  const fullName = [member?.firstName, member?.lastName].filter(Boolean).join(' ').trim();
+  const previewPhoto = editing ? photoUrl.trim() : member?.photoUrl ?? '';
+  const showAvatarImage = Boolean(previewPhoto) && isValidHttpsUrl(previewPhoto) && !avatarFailed;
   const activeAlert =
     alert ?? (storeError ? { tone: 'error' as const, message: storeError } : null);
 
@@ -217,7 +313,14 @@ export function AccountView() {
             window.location.href = '/account';
             return;
           }
-          window.location.href = '/';
+          const hrefMap: Record<string, string> = {
+            MEN: navHrefs.MEN,
+            WOMEN: navHrefs.WOMEN,
+            KIDS: navHrefs.KIDS,
+            'NEW ARRIVALS': navHrefs.NEW_ARRIVALS,
+            POPULAR: navHrefs.POPULAR,
+          };
+          window.location.href = hrefMap[item] ?? '/shop';
         }}
         onOpenBag={() => setCartOpen(true)}
         onOpenProfile={() => {
@@ -280,8 +383,13 @@ export function AccountView() {
             <>
               <div className="account-profile-header">
                 <div className="account-identity">
-                  {member?.photoUrl ? (
-                    <img src={member.photoUrl} alt="" className="account-avatar" />
+                  {showAvatarImage ? (
+                    <img
+                      src={previewPhoto}
+                      alt={member?.displayName ? `${member.displayName} avatar` : 'Member avatar'}
+                      className="account-avatar"
+                      onError={() => setAvatarFailed(true)}
+                    />
                   ) : (
                     <span className="account-avatar" aria-hidden="true">
                       {initial}
@@ -313,9 +421,54 @@ export function AccountView() {
                 <p className="auth-status-copy">
                   You are signed in, but profile details are unavailable right now.
                 </p>
+              ) : !editing ? (
+                <div className="account-profile-section">
+                  <div className="account-designs-head">
+                    <h3 className="account-section-title">Profile details</h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      showChevron={false}
+                      leadingIcon={<Pencil size={14} strokeWidth={1.8} />}
+                      onClick={startEditing}
+                    >
+                      Edit profile
+                    </Button>
+                  </div>
+
+                  <dl className="account-info-grid">
+                    <div className="account-info-item">
+                      <dt className="account-info-label">Full name</dt>
+                      <dd className="account-info-value">{fullName || member.displayName || 'Not set'}</dd>
+                    </div>
+                    <div className="account-info-item">
+                      <dt className="account-info-label">Display name</dt>
+                      <dd className="account-info-value">{member.nickname || member.displayName || 'Not set'}</dd>
+                    </div>
+                    <div className="account-info-item">
+                      <dt className="account-info-label">Email address</dt>
+                      <dd className="account-info-value">{member.loginEmail || 'Not set'}</dd>
+                    </div>
+                    <div className="account-info-item">
+                      <dt className="account-info-label">Phone number</dt>
+                      <dd className="account-info-value">{member.phone || 'Not set'}</dd>
+                    </div>
+                    <div className="account-info-item">
+                      <dt className="account-info-label">Member since</dt>
+                      <dd className="account-info-value">{member.memberSince || '—'}</dd>
+                    </div>
+                    <div className="account-info-item">
+                      <dt className="account-info-label">Membership</dt>
+                      <dd className="account-info-value">Active Kix Member</dd>
+                    </div>
+                  </dl>
+                </div>
               ) : (
                 <form className="account-form" onSubmit={handleSaveProfile} noValidate>
-                  <h3 className="account-section-title">Profile details</h3>
+                  <div className="account-designs-head">
+                    <h3 className="account-section-title">Edit profile</h3>
+                  </div>
+
                   <div className="account-form-grid">
                     <div className="kix-field">
                       <label className="kix-field-label" htmlFor="account-first-name">
@@ -370,6 +523,101 @@ export function AccountView() {
                         </p>
                       )}
                     </div>
+
+                    <div className="kix-field">
+                      <label className="kix-field-label" htmlFor="account-nickname">
+                        Display name
+                      </label>
+                      <Input
+                        id="account-nickname"
+                        name="nickname"
+                        type="text"
+                        autoComplete="nickname"
+                        placeholder="Display name (optional)"
+                        value={nickname}
+                        invalid={Boolean(errors.nickname)}
+                        aria-invalid={Boolean(errors.nickname) || undefined}
+                        aria-describedby={errors.nickname ? 'account-nickname-error' : undefined}
+                        disabled={saving}
+                        onChange={(e) => {
+                          setNickname(e.target.value);
+                          if (errors.nickname) setErrors((prev) => ({ ...prev, nickname: undefined }));
+                        }}
+                      />
+                      {errors.nickname && (
+                        <p id="account-nickname-error" className="kix-field-error" role="alert">
+                          {errors.nickname}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="kix-field">
+                      <label className="kix-field-label" htmlFor="account-phone">
+                        Phone number
+                      </label>
+                      <Input
+                        id="account-phone"
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="Phone number (optional)"
+                        value={phone}
+                        invalid={Boolean(errors.phone)}
+                        aria-invalid={Boolean(errors.phone) || undefined}
+                        aria-describedby={errors.phone ? 'account-phone-error' : undefined}
+                        disabled={saving}
+                        onChange={(e) => {
+                          setPhone(e.target.value);
+                          if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                        }}
+                      />
+                      {errors.phone && (
+                        <p id="account-phone-error" className="kix-field-error" role="alert">
+                          {errors.phone}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="kix-field">
+                      <label className="kix-field-label" htmlFor="account-email">
+                        Email address
+                      </label>
+                      <Input
+                        id="account-email"
+                        name="email"
+                        type="email"
+                        value={member.loginEmail}
+                        disabled
+                        readOnly
+                      />
+                    </div>
+
+                    <div className="kix-field">
+                      <label className="kix-field-label" htmlFor="account-photo-url">
+                        Profile image URL
+                      </label>
+                      <Input
+                        id="account-photo-url"
+                        name="photoUrl"
+                        type="url"
+                        placeholder="https://example.com/avatar.jpg"
+                        value={photoUrl}
+                        invalid={Boolean(errors.photoUrl)}
+                        aria-invalid={Boolean(errors.photoUrl) || undefined}
+                        aria-describedby={errors.photoUrl ? 'account-photo-error' : undefined}
+                        disabled={saving}
+                        onChange={(e) => {
+                          setPhotoUrl(e.target.value);
+                          setAvatarFailed(false);
+                          if (errors.photoUrl) setErrors((prev) => ({ ...prev, photoUrl: undefined }));
+                        }}
+                      />
+                      {errors.photoUrl && (
+                        <p id="account-photo-error" className="kix-field-error" role="alert">
+                          {errors.photoUrl}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="account-form-actions">
@@ -381,6 +629,15 @@ export function AccountView() {
                       loadingLabel="SAVING..."
                     >
                       SAVE CHANGES
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      showChevron={false}
+                      disabled={saving}
+                      onClick={handleCancelEdit}
+                    >
+                      Cancel
                     </Button>
                   </div>
                 </form>

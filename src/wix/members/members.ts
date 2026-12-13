@@ -28,11 +28,18 @@ export async function fetchCurrentMember(): Promise<CurrentMember | null> {
   }
 }
 
-/** Update the signed-in member's first and last name through `/api/members/profile`. */
-export async function updateMemberProfile(input: {
+export interface UpdateMemberProfileInput {
   firstName: string;
   lastName: string;
-}): Promise<{ member?: CurrentMember; error?: string }> {
+  nickname?: string;
+  phone?: string;
+  photoUrl?: string;
+}
+
+/** Update the signed-in member's profile details through `/api/members/profile`. */
+export async function updateMemberProfile(
+  input: UpdateMemberProfileInput,
+): Promise<{ member?: CurrentMember; error?: string }> {
   const res = await fetch("/api/members/profile", {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },

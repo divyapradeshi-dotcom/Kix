@@ -11,7 +11,7 @@ import {
   resetAnalyticsIdentity,
   track,
 } from "../../scripts/analytics";
-import { fetchCurrentMember, updateMemberProfile } from "./members";
+import { fetchCurrentMember, updateMemberProfile, type UpdateMemberProfileInput } from "./members";
 import {
   loggedInHint,
   loginMember,
@@ -258,11 +258,8 @@ export async function logout(
   }
 }
 
-/** Update the signed-in member's first and last name and refresh store state. */
-export async function updateProfile(input: {
-  firstName: string;
-  lastName: string;
-}): Promise<{ ok: boolean; error?: string }> {
+/** Update the signed-in member's profile details and refresh store state. */
+export async function updateProfile(input: UpdateMemberProfileInput): Promise<{ ok: boolean; error?: string }> {
   setState({ error: null });
   const res = await updateMemberProfile(input);
   if (res.member) {

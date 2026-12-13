@@ -15,6 +15,7 @@ import {
   type MemberState,
 } from "../../wix/members/member-store";
 import type { LoginOptions, LoginResult } from "../../wix/members/auth";
+import type { UpdateMemberProfileInput } from "../../wix/members/members";
 import type { CurrentMember } from "../../wix/members/types";
 
 export interface UseMemberOptions {
@@ -40,7 +41,7 @@ export interface UseMember extends MemberState {
     returnTo?: string,
     options?: { location?: "header" | "account" | "auth" },
   ) => Promise<void>;
-  updateProfile: (input: { firstName: string; lastName: string }) => Promise<{ ok: boolean; error?: string }>;
+  updateProfile: (input: UpdateMemberProfileInput) => Promise<{ ok: boolean; error?: string }>;
   refresh: () => Promise<void>;
 }
 

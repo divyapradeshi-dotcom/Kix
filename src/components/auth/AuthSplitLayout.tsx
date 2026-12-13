@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { INITIAL_HOME_CART, NAV_ITEMS } from '../../data/mock';
-import type { Cart } from '../../wix/storefront/types';
+import { useMember } from '../../hooks/members/useMember';
+import { useCart } from '../../hooks/storefront/useCart';
 import { CartPreviewDrawer, SiteHeader } from '../ui/react';
 
 export interface AuthAlertState {
@@ -35,8 +36,20 @@ export function AuthSplitLayout({
   toast,
   children,
 }: AuthSplitLayoutProps) {
+  const { loggedIn } = useMember();
+  const {
+    cart: liveCart,
+    busy: cartBusy,
+    error: cartError,
+    updateQuantity,
+    removeLine,
+    applyCoupon,
+    removeCoupon,
+    setNote,
+    checkout,
+  } = useCart();
   const [cartOpen, setCartOpen] = useState(false);
-  const [cart] = useState<Cart>(INITIAL_HOME_CART);
+  const cart = liveCart ?? INITIAL_HOME_CART;
   const [navNotice, setNavNotice] = useState<string | null>(null);
   const noticeTimer = useRef<number | null>(null);
 
@@ -73,14 +86,14 @@ export function AuthSplitLayout({
         bagCount={cart.itemCount}
         onSelectNav={(item) => {
           if (item === 'MEMBERSHIP') {
-            window.location.href = '/sign-in';
+            window.location.href = loggedIn ? '/account' : '/sign-in';
             return;
           }
-          window.location.href = '/';
+          window.location.href = '/shop';
         }}
         onOpenBag={() => setCartOpen(true)}
         onOpenProfile={() => {
-          window.location.href = '/sign-in';
+          window.location.href = loggedIn ? '/account' : '/sign-in';
         }}
         onBrandClick={() => {
           window.location.href = '/';
@@ -141,10 +154,25 @@ export function AuthSplitLayout({
       <CartPreviewDrawer
         open={cartOpen}
         cart={cart}
+        busy={cartBusy}
+        error={cartError}
         onClose={() => setCartOpen(false)}
-        onUpdateQty={() => {}}
-        onRemoveLine={() => {}}
-        onCheckout={() => showNavNotice('Add sneakers from the home page to check out')}
+        onUpdateQty={(lineItemId, qty) => {
+          void updateQuantity(lineItemId, qty);
+        }}
+        onRemoveLine={(lineItemId) => {
+          void removeLine(lineItemId);
+        }}
+        onApplyCoupon={applyCoupon}
+        onRemoveCoupon={removeCoupon}
+        onSetNote={setNote}
+        onCheckout={() => {
+          if (cart.lines.length === 0) {
+            showNavNotice('Add sneakers from the shop to check out');
+            return;
+          }
+          void checkout();
+        }}
       />
 
       {activeToast && (

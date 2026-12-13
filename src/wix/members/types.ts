@@ -12,6 +12,8 @@ export interface CurrentMember {
   firstName: string;
   lastName: string;
   nickname: string;
+  /** Primary phone number ("" when unset). */
+  phone: string;
   /** Resolved https URL ("" when the member has no photo). */
   photoUrl: string;
   /** Contact-list id — the key for member-owned CMS/content lookups. */

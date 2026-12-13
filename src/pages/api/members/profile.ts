@@ -27,9 +27,21 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Sign in to update your profile." }, 401);
   }
 
-  let payload: { firstName?: unknown; lastName?: unknown } | null = null;
+  let payload: {
+    firstName?: unknown;
+    lastName?: unknown;
+    nickname?: unknown;
+    phone?: unknown;
+    photoUrl?: unknown;
+  } | null = null;
   try {
-    payload = (await request.json()) as { firstName?: unknown; lastName?: unknown };
+    payload = (await request.json()) as {
+      firstName?: unknown;
+      lastName?: unknown;
+      nickname?: unknown;
+      phone?: unknown;
+      photoUrl?: unknown;
+    };
   } catch {
     return json({ error: "Invalid request body." }, 400);
   }
@@ -43,6 +55,31 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: "Name fields must be 80 characters or fewer." }, 400);
   }
 
+  const hasNickname = typeof payload?.nickname === "string";
+  const nickname = hasNickname ? (payload?.nickname as string).trim() : "";
+  if (nickname.length > 80) {
+    return json({ error: "Display name must be 80 characters or fewer." }, 400);
+  }
+
+  const hasPhone = typeof payload?.phone === "string";
+  const phone = hasPhone ? (payload?.phone as string).trim() : "";
+  if (phone && !/^[+\d\s().-]{7,24}$/.test(phone)) {
+    return json({ error: "Enter a valid phone number." }, 400);
+  }
+
+  const hasPhotoUrl = typeof payload?.photoUrl === "string";
+  const photoUrl = hasPhotoUrl ? (payload?.photoUrl as string).trim() : "";
+  if (photoUrl) {
+    try {
+      const parsed = new URL(photoUrl);
+      if (parsed.protocol !== "https:") {
+        return json({ error: "Profile image URL must use https://." }, 400);
+      }
+    } catch {
+      return json({ error: "Enter a valid profile image URL." }, 400);
+    }
+  }
+
   const fullName = `${firstName} ${lastName}`.trim();
   const prevFull = [currentRaw?.contact?.firstName, currentRaw?.contact?.lastName]
     .filter(Boolean)
@@ -50,12 +87,27 @@ export const POST: APIRoute = async ({ request }) => {
     .trim();
   const existingNickname = String(currentRaw?.profile?.nickname ?? "").trim();
   const shouldSyncNickname = !existingNickname || existingNickname === prevFull;
+  const currentResolvedPhoto = imgSrc(currentRaw?.profile?.photo, 200, 200);
+
+  const profilePatch: Record<string, unknown> = {};
+  if (hasNickname) {
+    profilePatch.nickname = nickname || fullName;
+  } else if (shouldSyncNickname) {
+    profilePatch.nickname = fullName;
+  }
+  if (hasPhotoUrl && photoUrl !== currentResolvedPhoto) {
+    profilePatch.photo = photoUrl ? { url: photoUrl } : {};
+  }
 
   try {
     const elevatedUpdate = auth.elevate(members.updateMember);
     const updated = await elevatedUpdate(id, {
-      contact: { firstName, lastName },
-      ...(shouldSyncNickname ? { profile: { nickname: fullName } } : {}),
+      contact: {
+        firstName,
+        lastName,
+        ...(hasPhone ? { phones: phone ? [phone] : [] } : {}),
+      },
+      ...(Object.keys(profilePatch).length > 0 ? { profile: profilePatch } : {}),
     });
 
     const updatedRaw = ((updated as Raw)?.member ?? updated) as Raw;
