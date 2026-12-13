@@ -26,3 +26,19 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+
+# Wrangler local files
+.wrangler/
